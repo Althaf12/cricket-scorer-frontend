@@ -1,0 +1,169 @@
+import { describe, expect, it } from 'vitest'
+import type { BallInput, MatchView } from '../types/match'
+import { applyOperation, battersReady, difference, lastBatterChoice, toBall } from './operations'
+import { bowled, comparable, dots, nextOperation, play, testMatch } from './testMatch'
+
+const correct = (v: MatchView, ball: number, change: Partial<BallInput>) =>
+  applyOperation(v, { type: 'editBall', ball: { ...toBall(v.innings[0].deliveries[ball], v.innings[0].id), ...change } })
+
+describe('operations', () => {
+  it('plays to a result, and undo reopens the match', () => {
+    const won = play(testMatch(), [{ batterRuns: 2 }, ...dots(11), { batterRuns: 1 }, { batterRuns: 2 }])
+    expect(won.match).toMatchObject({ status: 'COMPLETED', matchResult: 'Team B won by 3 wickets', winnerTeamId: 'b' })
+    const eventId = won.innings[1].deliveries.at(-1)!.eventId
+    const reopened = applyOperation(won, { type: 'undo', eventId })
+    expect(reopened.match).toMatchObject({ status: 'ONGOING', matchResult: null })
+    expect(applyOperation(reopened, { type: 'undo', eventId })).toBe(reopened)
+  })
+
+  it('undoes a wicket and restores who was batting', () => {
+    const before = play(testMatch(), [{ batterRuns: 1 }])
+    const wicket = play(before, [bowled])
+    expect(wicket.innings[0].strikerId).toBeNull()
+    const after = applyOperation(wicket, { type: 'undo', eventId: wicket.innings[0].deliveries[1].eventId })
+    expect(comparable(after)).toEqual(comparable(before))
+  })
+
+  it('updates the target when an earlier innings is corrected', () => {
+    const v = correct(play(testMatch(), [...dots(12), {}]), 0, { batterRuns: 4, boundary: true })
+    expect(v.innings[0].totalRuns).toBe(4)
+    expect(v.innings[1].target).toBe(5)
+  })
+
+  it('refuses a correction that would undo a later innings', () => {
+    const v = play(testMatch({ playersPerTeam: 2 }), [bowled, {}])
+    expect(() => correct(v, 0, { dismissalType: null, dismissedPlayerId: null })).toThrow('already been played')
+  })
+
+  it('keeps the chosen bowler when the previous over is corrected', () => {
+    let v = play(testMatch(), dots(6))
+    v = applyOperation(v, nextOperation(v))
+    expect(v.innings[0].bowlerId).toBe('b2')
+    expect(correct(v, 2, { batterRuns: 2 }).innings[0].bowlerId).toBe('b2')
+  })
+
+  it('closes an innings early, and resumes a match that was called off', () => {
+    let v = play(testMatch(), [{ batterRuns: 3 }])
+    v = applyOperation(v, { type: 'endInnings' })
+    v = play(v, [{}])
+    expect(v.innings[1].target).toBe(4)
+    v = applyOperation(v, { type: 'status', status: 'ABANDONED' })
+    expect(v.match.matchResult).toBe('Match abandoned')
+    expect(() => play(v, [{}])).toThrow('called off')
+    expect(applyOperation(v, { type: 'status', status: 'ONGOING' }).match.status).toBe('ONGOING')
+  })
+
+  it('lets the last batter carry on alone when that is chosen', () => {
+    const v = play(testMatch({ playersPerTeam: 2, lastManStands: true }), [bowled, { batterRuns: 1 }, { batterRuns: 1 }])
+    expect(v.innings[0]).toMatchObject({ status: 'ONGOING', strikerId: 'a2', nonStrikerId: null, totalRuns: 2, wicketsLost: 1 })
+    const over = play(v, [bowled])
+    expect(over.innings[0].status).toBe('COMPLETED')
+    // Chasing 3: no wicket lost, so both remain.
+    expect(play(over, [{ batterRuns: 4, boundary: true }]).match.matchResult).toBe('Team B won by 2 wickets')
+  })
+
+  it('lets the last batter of the first innings play on after all', () => {
+    const over = play(testMatch({ playersPerTeam: 3 }), [{ batterRuns: 1 }, bowled, bowled])
+    expect(over.innings[0].status).toBe('COMPLETED')
+    expect(lastBatterChoice(over)).toEqual({ playsOn: true, batterId: 'a1' })
+    const on = applyOperation(over, { type: 'lastBatter', playsOn: true })
+    expect(on.innings[0]).toMatchObject({ status: 'ONGOING', strikerId: 'a1', nonStrikerId: null, bowlerId: 'b1' })
+    // The other side then bats to the last as well, with no way out.
+    const chase = play(on, [{ batterRuns: 2 }, bowled, bowled, bowled])
+    expect(chase.innings[1]).toMatchObject({ status: 'ONGOING', wicketsLost: 2, lastManStands: true })
+    expect(lastBatterChoice(chase)).toBeNull()
+    expect(() => applyOperation(chase, { type: 'lastBatter', playsOn: false })).toThrow('first innings decides')
+  })
+
+  it('does not let the second side bat on when the first did not', () => {
+    const over = play(testMatch({ playersPerTeam: 3 }), [{ batterRuns: 4, boundary: true }, bowled, bowled, bowled, bowled])
+    expect(over.match.matchResult).toBe('Team A won by 4 runs')
+    expect(lastBatterChoice(over)).toBeNull()
+    expect(() => applyOperation(over, { type: 'lastBatter', playsOn: true })).toThrow('first innings decides')
+  })
+
+  it('ends the innings without the last batter until they face a ball', () => {
+    const wicket = play(testMatch({ playersPerTeam: 3, lastManStands: true }), [{}, bowled, bowled])
+    expect(lastBatterChoice(wicket)).toEqual({ playsOn: false, batterId: 'a2' })
+    const ended = applyOperation(wicket, { type: 'lastBatter', playsOn: false })
+    expect(ended.innings[0].status).toBe('COMPLETED')
+    expect(comparable(applyOperation(ended, { type: 'lastBatter', playsOn: true }))).toEqual(comparable(wicket))
+    expect(play(ended, [{}]).innings[1].lastManStands).toBe(false)
+
+    const faced = play(wicket, [{}])
+    expect(lastBatterChoice(faced)).toBeNull()
+    expect(() => applyOperation(faced, { type: 'lastBatter', playsOn: false })).toThrow('already faced')
+  })
+
+  it('does not offer the last batter when the innings ended another way', () => {
+    expect(lastBatterChoice(play(testMatch(), dots(12)))).toBeNull()
+    expect(lastBatterChoice(applyOperation(play(testMatch(), [{}]), { type: 'endInnings' }))).toBeNull()
+    expect(lastBatterChoice(play(testMatch({ lastManStands: true }), [bowled]))).toBeNull()
+  })
+
+  it('reads matches stored before each innings had its own rule', () => {
+    const old = play(testMatch({ playersPerTeam: 3 }), [bowled, bowled])
+    delete old.innings[0].lastManStands
+    const on = applyOperation(old, { type: 'lastBatter', playsOn: true })
+    expect(on.innings[0]).toMatchObject({ status: 'ONGOING', lastManStands: true })
+  })
+
+  it('settles for a tie instead of a super over', () => {
+    let v = play(testMatch({ superOverEnabled: true }), dots(24))
+    expect(v.match.status).toBe('ONGOING')
+    v = applyOperation(v, { type: 'status', status: 'TIE' })
+    expect(v.match.matchResult).toBe('Match tied')
+  })
+})
+
+describe('difference', () => {
+  const base = play(testMatch(), [{ batterRuns: 1 }, {}, bowled])
+  const four = { batterRuns: 4, boundary: true }
+  const cases: [string, MatchView, MatchView][] = [
+    ['nothing', base, base],
+    ['balls added here', base, play(base, [{ batterRuns: 2 }, bowled, {}])],
+    ['different balls on each', play(base, [four, {}]), play(base, [{ batterRuns: 2 }])],
+    ['server an innings ahead', play(base, dots(12)), play(base, [{ batterRuns: 1 }])],
+    ['here an innings ahead', play(base, [{}]), play(base, [four, ...dots(12)])],
+    ['a correction', base, correct(base, 0, { batterRuns: 3 })],
+    ['not started here', base, testMatch()],
+    ['called off on the server', applyOperation(base, { type: 'status', status: 'ABANDONED' }), play(base, [{}])],
+    ['innings closed here', base, play(applyOperation(base, { type: 'endInnings' }), [{}])],
+  ]
+  it.each(cases)('%s', (_name, from, to) => {
+    const result = difference(from, to).reduce(applyOperation, from)
+    expect(comparable(result)).toEqual(comparable(to))
+  })
+
+  it('holds for randomly played matches', () => {
+    let seed = 7
+    const random = (max: number) => (seed = (seed * 48271) % 2147483647) % max
+    const randomBall = (): Partial<BallInput> => {
+      const k = random(10)
+      if (k === 0) return bowled
+      if (k === 1) return { extraType: 'WIDE', extraRuns: 1 + random(3) }
+      return { batterRuns: random(4) }
+    }
+    const ramble = (v: MatchView) => {
+      for (let i = random(16); i > 0; i--) {
+        const choice = lastBatterChoice(v)
+        if (choice && random(2)) v = applyOperation(v, { type: 'lastBatter', playsOn: choice.playsOn })
+        if (v.match.status === 'COMPLETED') break
+        v = play(v, [randomBall()])
+      }
+      return v
+    }
+    for (let i = 0; i < 300; i++) {
+      const common = ramble(testMatch({ superOverEnabled: true, freeHitEnabled: false, lastManStands: i % 2 === 1 }))
+      const from = ramble(common)
+      const to = ramble(common)
+      const result = difference(from, to).reduce(applyOperation, from)
+      // Where this device has not yet chosen who comes in, a choice already on the server may stand.
+      const [got, want] = [result.innings.at(-1), to.innings.at(-1)]
+      for (const who of ['strikerId', 'nonStrikerId', 'bowlerId'] as const) {
+        if (got && want && !battersReady(to, want)) got[who] = want[who]
+      }
+      expect(comparable(result)).toEqual(comparable(to))
+    }
+  })
+})

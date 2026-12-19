@@ -1,38 +1,34 @@
 # Cricket Scorer Frontend
 
-## Development
+Scores limited-overs cricket ball by ball, with or without signal. React 19, MUI 7, TypeScript, Vite.
 
-```powershell
+## Run it
+
+```
 npm install
-npm run dev
+npm run dev        # http://localhost:5178
 ```
 
-The Vite development port is `5178`.
+Guests need no backend. For signed-in use, run `cricket-scorer-backend` (8083), `eternivity-auth` (8080) and the portal (5173).
+After a local sign-in the portal does not send you back (it only returns to `*.eternivity.com`), so reopen `localhost:5178` yourself.
 
-## Environment
+| Command | Does |
+|---|---|
+| `npm run build` | Type-checks, then builds to `dist/` |
+| `npm run lint` / `npm test` | ESLint / unit tests |
+| `npm run fixtures` | Checks that the scoring fixtures equal the backend's |
+| `npm run e2e` | Plays matches in the installed Chrome. Needs `npm run dev`, and the backend's `mvn spring-boot:test-run` |
 
-- `VITE_AUTH_BASE_URL` — Eternivity Auth base URL
-- `VITE_MAIN_SITE_URL` — Eternivity portal URL
-- `VITE_API_BASE` — Cricket backend API base URL
+`VITE_AUTH_BASE_URL`, `VITE_MAIN_SITE_URL` and `VITE_API_BASE` are set in `.env.development` and `.env.production`. Never put secrets in them.
 
-Copy `.env.example` to `.env.local` for local development. Never put tokens or credentials in Vite variables.
+## How it is put together
 
-Production build:
+- `src/engine/` holds the rules of scoring, without any UI. The backend has the same rules in Java, and `src/engine/fixtures/fixtures.json` is shared by both. Change a rule in both places and add a case.
+- `src/data/` reads and writes. Pages use one `Repository`: IndexedDB for guests, the API when signed in.
+- `src/data/scorer.ts` applies each ball on screen at once. When signed in it also queues the ball and sends the queue in order, so a lost signal costs nothing. If the server has moved on, it stops and asks the user.
+- `src/data/guestImport.ts` moves a guest's matches into their account.
+- `/live/:token` is the public page. It listens for a new version, then fetches the match.
 
-```powershell
-npm run build
-```
+## Hosting
 
-The static output is `dist/`. Reverse-proxy configuration must preserve SPA routes and must not cache authenticated/API responses as the application shell.
-
-## Storage
-
-The application is guest/local-first and persists entities and match state in IndexedDB. Cloud API operations are separated through `RemoteApiAdapter`; guest data is not automatically uploaded. `syncService` provides an IndexedDB-backed pending synchronisation queue.
-
-## Public live page
-
-`/live/:publicToken` is read-only and consumes the backend public snapshot/SSE endpoints.
-
-## PWA
-
-The manifest and application-shell service worker are in `public/`. Authentication and API mutation responses are not deliberately cached. The worker should not be used to serve stale private/scoring API responses.
+Serve `dist/` with every unknown path answered by `index.html`. Do not cache `index.html` or `sw.js`.
