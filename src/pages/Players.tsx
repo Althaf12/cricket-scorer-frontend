@@ -49,7 +49,7 @@ export default function Players() {
                     <Stack direction="row" sx={{ alignItems: 'center', gap: 1.5 }}>
                       <Initials name={p.fullName} image={p.profileImageUrl} />
                       <Box sx={{ minWidth: 0, flex: 1 }}>
-                        <Typography sx={{ fontWeight: 700, overflowWrap: 'anywhere' }}>{p.fullName}</Typography>
+                        <Typography sx={{ fontWeight: 500, overflowWrap: 'anywhere' }}>{p.fullName}</Typography>
                         <Typography variant="body2" color="text.secondary">
                           {[p.primaryRole && ROLES[p.primaryRole], p.battingStyle && BATTING[p.battingStyle]].filter(Boolean).join(' · ') ||
                             'No details yet'}

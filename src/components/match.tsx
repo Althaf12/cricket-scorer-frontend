@@ -66,7 +66,7 @@ export function BallChip({ ball, size = 34, onBoard }: { ball: DeliveryView; siz
         }[kind]
         return {
           height: size, minWidth: size, px: label.length > 2 ? 0.75 : 0, borderRadius: 99, flexShrink: 0,
-          display: 'inline-grid', placeItems: 'center', fontSize: size * 0.4, fontWeight: 800, lineHeight: 1, ...look,
+          display: 'inline-grid', placeItems: 'center', fontSize: size * 0.4, fontWeight: 600, lineHeight: 1, ...look,
         }
       }}
     >
@@ -89,7 +89,7 @@ export const LiveBadge = ({ text = 'Live' }: { text?: string }) => (
   <Box
     component="span"
     sx={({ vars }) => ({
-      display: 'inline-flex', alignItems: 'center', gap: 0.75, px: 1, height: 24, borderRadius: 99, fontSize: 12.5, fontWeight: 800,
+      display: 'inline-flex', alignItems: 'center', gap: 0.75, px: 1, height: 24, borderRadius: 99, fontSize: 12.5, fontWeight: 600,
       bgcolor: vars!.palette.board.red, color: '#2d0603',
       '&::before': { content: '""', width: 7, height: 7, borderRadius: 99, bgcolor: 'currentColor', animation: 'pulse 1.6s infinite' },
       '@keyframes pulse': { '50%': { opacity: 0.25 } },
@@ -132,12 +132,12 @@ export function MatchCard({ view }: { view: MatchView }) {
         {teams.map((t) => (
           <Stack key={t.id} direction="row" sx={{ alignItems: 'center', gap: 1.25, opacity: match.winnerTeamId && match.winnerTeamId !== t.id ? 0.72 : 1 }}>
             <Crest team={t} size={28} />
-            <Typography sx={{ flex: 1, fontWeight: 700, overflowWrap: 'anywhere' }}>{t.name}</Typography>
+            <Typography sx={{ flex: 1, fontWeight: 500, overflowWrap: 'anywhere' }}>{t.name}</Typography>
             <SideScore view={view} teamId={t.id} />
           </Stack>
         ))}
       </Stack>
-      <Typography variant="body2" sx={{ mt: 1.5, color: match.status === 'COMPLETED' ? 'primary.main' : 'text.secondary', fontWeight: 600 }}>
+      <Typography variant="body2" sx={{ mt: 1.5, color: match.status === 'COMPLETED' ? 'text.primary' : 'text.secondary', fontWeight: 500 }}>
         {situation(view)}
       </Typography>
     </LinkCard>
@@ -153,7 +153,7 @@ export const Initials = ({ name, image, size = 44 }: { name: string; image?: str
     aria-hidden
     sx={{
       width: size, height: size, borderRadius: 99, flexShrink: 0, display: 'grid', placeItems: 'center', overflow: 'hidden',
-      bgcolor: 'action.selected', fontWeight: 800, fontSize: size * 0.36,
+      bgcolor: 'action.selected', fontWeight: 600, fontSize: size * 0.36,
     }}
   >
     {image ? (

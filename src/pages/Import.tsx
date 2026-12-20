@@ -80,7 +80,7 @@ function Choose({ summary, matches, onDone }: { summary: Awaited<ReturnType<type
               return (
                 <ListItemButton key={id} role="checkbox" aria-checked={on} onClick={() => setLeft(on ? [...left, id] : left.filter((x) => x !== id))} sx={{ borderRadius: 0 }}>
                   <Checkbox edge="start" checked={on} tabIndex={-1} aria-hidden />
-                  <ListItemText primary={`${v.teams[0].name} v ${v.teams[1].name}`} secondary={`${situation(v)} · ${matchLine(v.match)}`} slotProps={{ primary: { sx: { fontWeight: 700 } } }} />
+                  <ListItemText primary={`${v.teams[0].name} v ${v.teams[1].name}`} secondary={`${situation(v)} · ${matchLine(v.match)}`} slotProps={{ primary: { sx: { fontWeight: 500 } } }} />
                 </ListItemButton>
               )
             })}

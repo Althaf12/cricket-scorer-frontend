@@ -37,7 +37,7 @@ const board = {
   text: '#f2f6fd', dim: '#9db0cd', amber: '#ffc247', green: '#3ddc84', red: '#ff6b63',
 }
 
-const heading = { fontFamily: DISPLAY, fontWeight: 700, letterSpacing: '0.005em', lineHeight: 1.1 }
+const heading = { fontFamily: DISPLAY, fontWeight: 600, letterSpacing: '0.005em', lineHeight: 1.1 }
 
 export const theme = createTheme({
   cssVariables: { colorSchemeSelector: 'data-theme' },
@@ -81,10 +81,11 @@ export const theme = createTheme({
     fontFamily: '"Manrope Variable", system-ui, sans-serif',
     h1: { ...heading, fontSize: '2.5rem' },
     h2: { ...heading, fontSize: '1.75rem' },
-    h3: { ...heading, fontSize: '1.375rem', fontWeight: 600 },
-    subtitle2: { fontWeight: 700 },
-    button: { textTransform: 'none', fontWeight: 700 },
-    score: { ...heading, fontVariantNumeric: 'lining-nums' },
+    h3: { ...heading, fontSize: '1.375rem', fontWeight: 500 },
+    subtitle2: { fontWeight: 600 },
+    button: { textTransform: 'none', fontWeight: 600 },
+    // Scoreboard figures keep their weight: they are the one loud thing on a screen
+    score: { ...heading, fontWeight: 700, fontVariantNumeric: 'lining-nums' },
   },
   components: {
     MuiCssBaseline: {
@@ -103,11 +104,26 @@ export const theme = createTheme({
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: { root: { borderRadius: 10, minHeight: 42 }, sizeLarge: { minHeight: 52, fontSize: '1rem' }, sizeSmall: { minHeight: 34 } },
+      // Green is for the main action and the selection: quieter buttons stay neutral
+      variants: [
+        {
+          props: { variant: 'outlined', color: 'primary' },
+          style: ({ theme: t }) => ({
+            color: t.vars!.palette.text.primary,
+            borderColor: t.vars!.palette.divider,
+            '&:hover': { borderColor: t.vars!.palette.text.disabled, backgroundColor: t.vars!.palette.action.hover },
+          }),
+        },
+        {
+          props: { variant: 'text', color: 'primary' },
+          style: ({ theme: t }) => ({ color: t.vars!.palette.text.primary, '&:hover': { backgroundColor: t.vars!.palette.action.hover } }),
+        },
+      ],
     },
-    MuiToggleButton: { styleOverrides: { root: { textTransform: 'none', fontWeight: 700, minHeight: 44 } } },
+    MuiToggleButton: { styleOverrides: { root: { textTransform: 'none', fontWeight: 500, minHeight: 44 } } },
     MuiTextField: { defaultProps: { fullWidth: true, size: 'medium' } },
-    MuiTab: { styleOverrides: { root: { textTransform: 'none', fontWeight: 700, minWidth: 72 } } },
-    MuiChip: { styleOverrides: { root: { fontWeight: 600 } } },
+    MuiTab: { styleOverrides: { root: { textTransform: 'none', fontWeight: 500, minWidth: 72 } } },
+    MuiChip: { styleOverrides: { root: { fontWeight: 500 } } },
     MuiTableCell: { styleOverrides: { root: ({ theme: t }) => ({ borderColor: t.vars!.palette.divider, '&:last-child:not(:first-of-type)': { paddingRight: 16 } }) } },
     MuiListItemButton: { styleOverrides: { root: { borderRadius: 10 } } },
   },

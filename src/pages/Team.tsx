@@ -57,7 +57,7 @@ function Details({ team }: { team: Team }) {
       <Stack direction="row" sx={{ gap: 2, alignItems: 'center', mb: 4 }}>
         <Crest team={team} size={72} />
         <Box>
-          {team.homeGround && <Typography sx={{ fontWeight: 700 }}>{team.homeGround}</Typography>}
+          {team.homeGround && <Typography sx={{ fontWeight: 500 }}>{team.homeGround}</Typography>}
           <Typography color="text.secondary">{team.description || 'No description yet.'}</Typography>
         </Box>
       </Stack>
@@ -129,7 +129,7 @@ function MemberRow({ member, player, first, team, onSave }: {
     <Stack direction="row" sx={{ alignItems: 'center', gap: 1.5, px: 2, py: 1.25, borderTop: first ? 0 : 1, borderColor: 'divider' }}>
       <Initials name={player.fullName} image={player.profileImageUrl} size={40} />
       <Box component={Link} to={`/players/${player.id}`} sx={{ flex: 1, minWidth: 0, color: 'inherit', textDecoration: 'none' }}>
-        <Typography sx={{ fontWeight: 700, overflowWrap: 'anywhere' }}>{player.fullName}</Typography>
+        <Typography sx={{ fontWeight: 500, overflowWrap: 'anywhere' }}>{player.fullName}</Typography>
         {player.primaryRole && <Typography variant="body2" color="text.secondary">{ROLES[player.primaryRole]}</Typography>}
       </Box>
       <Stack direction="row" sx={{ gap: 0.5, flexWrap: 'wrap', justifyContent: 'flex-end' }}>

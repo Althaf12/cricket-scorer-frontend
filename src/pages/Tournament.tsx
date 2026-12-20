@@ -103,12 +103,12 @@ function Standings({ rows, teams }: { rows: Standing[]; teams: Team[] }) {
                     <Stack direction="row" sx={{ alignItems: 'center', gap: 1.25 }}>
                       <Typography variant="score" color="text.secondary" sx={{ width: 16, fontSize: 19 }}>{n + 1}</Typography>
                       {team && <Crest team={team} size={26} />}
-                      <Typography sx={{ fontWeight: 700 }}>{r.teamName}</Typography>
+                      <Typography sx={{ fontWeight: 500 }}>{r.teamName}</Typography>
                     </Stack>
                   </TableCell>
                   {[r.played, r.won, r.lost, r.tied, r.noResult].map((v, i) => <TableCell key={i} align="right" sx={cell}>{v}</TableCell>)}
                   <TableCell align="right" sx={cell}>{r.netRunRate > 0 && '+'}{r.netRunRate.toFixed(3)}</TableCell>
-                  <TableCell align="right" sx={{ ...cell, fontWeight: 800, fontSize: 17 }}>{r.points}</TableCell>
+                  <TableCell align="right" sx={{ ...cell, fontWeight: 600, fontSize: 17 }}>{r.points}</TableCell>
                 </TableRow>
               )
             })}
@@ -131,7 +131,7 @@ function Bracket({ matches }: { matches: MatchView[] }) {
               {v.teams.map((t) => (
                 <Stack key={t.id} direction="row" sx={{ alignItems: 'center', gap: 1, py: 0.5, opacity: v.match.winnerTeamId && v.match.winnerTeamId !== t.id ? 0.6 : 1 }}>
                   <Crest team={t} size={24} />
-                  <Typography sx={{ flex: 1, fontWeight: 700, overflowWrap: 'anywhere' }}>{t.name}</Typography>
+                  <Typography sx={{ flex: 1, fontWeight: 500, overflowWrap: 'anywhere' }}>{t.name}</Typography>
                   <SideScore view={v} teamId={t.id} size={20} />
                 </Stack>
               ))}

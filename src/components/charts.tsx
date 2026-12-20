@@ -157,7 +157,7 @@ function Frame({ attach, width, title, series, overs, scale, x, y, children }: {
           {series.map((s) => (
             <Stack key={s.innings.id} direction="row" sx={{ alignItems: 'center', gap: 0.75 }}>
               <Box sx={{ width: 12, height: 12, borderRadius: 0.75, bgcolor: s.colour }} />
-              <Typography variant="body2" sx={{ fontWeight: 700 }}>{s.name}</Typography>
+              <Typography variant="body2" sx={{ fontWeight: 500 }}>{s.name}</Typography>
             </Stack>
           ))}
           <Stack direction="row" sx={{ alignItems: 'center', gap: 0.75 }}>

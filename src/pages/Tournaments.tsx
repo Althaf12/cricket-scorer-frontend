@@ -28,7 +28,7 @@ export default function Tournaments() {
                       {[CUP_FORMATS[(t.format ?? 'CUSTOM') as keyof typeof CUP_FORMATS], plural(t.teamIds.length, 'team'), dateText(t.startDate)].filter(Boolean).join(' · ')}
                     </Typography>
                   </Box>
-                  <Chip size="small" label={CUP_STATUSES[(t.status ?? 'PLANNED') as keyof typeof CUP_STATUSES]} color={t.status === 'ONGOING' ? 'primary' : 'default'} variant="outlined" />
+                  <Chip size="small" label={CUP_STATUSES[(t.status ?? 'PLANNED') as keyof typeof CUP_STATUSES]} color="default" variant="outlined" />
                 </Stack>
               </LinkCard>
             ))}

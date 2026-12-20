@@ -174,7 +174,7 @@ function Console({ view, scorer }: { view: MatchView; scorer: Scorer }) {
     <Box sx={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
       <Stack direction="row" component="header" sx={{ alignItems: 'center', gap: 1, px: 1, height: 56, borderBottom: 1, borderColor: 'divider' }}>
         <IconButton component={Link} to={`/matches/${match.id}`} aria-label="Back to match"><ArrowLeft /></IconButton>
-        <Typography component="h1" sx={{ flex: 1, fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} aria-label={title}>{shortTeam(teams[0])} v {shortTeam(teams[1])}</Typography>
+        <Typography component="h1" sx={{ flex: 1, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} aria-label={title}>{shortTeam(teams[0])} v {shortTeam(teams[1])}</Typography>
         <SyncBadge state={scorer.state} />
         <IconButton onClick={() => setOpen('share')} aria-label="Share live score"><Share2 size={21} /></IconButton>
       </Stack>
@@ -248,7 +248,7 @@ function Console({ view, scorer }: { view: MatchView; scorer: Scorer }) {
 }
 
 const Item = ({ title, text, onClick }: { title: string; text?: string; onClick: () => void }) => (
-  <ListItemButton onClick={onClick}><ListItemText primary={title} secondary={text} slotProps={{ primary: { sx: { fontWeight: 700 } } }} /></ListItemButton>
+  <ListItemButton onClick={onClick}><ListItemText primary={title} secondary={text} slotProps={{ primary: { sx: { fontWeight: 500 } } }} /></ListItemButton>
 )
 
 /** A batter picked by mistake can be swapped until the next ball is bowled. */
@@ -296,7 +296,7 @@ function SyncBadge({ state }: { state: ScorerState }) {
   return (
     <Stack direction="row" role="status" sx={{ alignItems: 'center', gap: 0.75, color: colour, whiteSpace: 'nowrap' }}>
       <Icon size={18} aria-hidden />
-      <Typography variant="body2" sx={{ fontWeight: 700 }}>{label}{waiting && ` · ${state.pending} to send`}</Typography>
+      <Typography variant="body2" sx={{ fontWeight: 500 }}>{label}{waiting && ` · ${state.pending} to send`}</Typography>
     </Stack>
   )
 }
@@ -312,7 +312,7 @@ function AllBalls({ view, open, onClose, onPick }: { view: MatchView; open: bool
           {oversOf(i).toReversed().map((o) => (
             <Stack key={o.number} direction="row" sx={{ alignItems: 'center', gap: 1.5, py: 1, borderTop: 1, borderColor: 'divider' }}>
               <Box sx={{ width: 64 }}>
-                <Typography sx={{ fontWeight: 800 }}>Over {o.number + 1}</Typography>
+                <Typography sx={{ fontWeight: 600 }}>Over {o.number + 1}</Typography>
                 <Typography variant="body2" color="text.secondary">{o.total}/{o.totalWickets}</Typography>
               </Box>
               <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 0.75, flex: 1 }}>

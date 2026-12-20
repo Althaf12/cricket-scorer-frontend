@@ -1,8 +1,7 @@
 import { Alert, Box, Button, Stack, Typography } from '@mui/material'
 import { useQuery } from '@tanstack/react-query'
-import { LogIn, Play, Plus } from 'lucide-react'
+import { Play, Plus } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { signIn } from '../auth/auth'
 import { useSession } from '../auth/SessionContext'
 import { LiveBoard } from '../components/LiveBoard'
 import { Board, CardGrid, MatchCard } from '../components/match'
@@ -32,12 +31,9 @@ export default function Home() {
       )}
       <Loaded query={matches} height={220}>{(list) => <Content list={list} />}</Loaded>
       {!user && (
-        <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ mt: 4, gap: 2, alignItems: { sm: 'center' }, borderTop: 1, borderColor: 'divider', pt: 3 }}>
-          <Typography color="text.secondary" sx={{ flex: 1 }}>
-            You are scoring as a guest, so everything stays on this device. Sign in to keep it safe, use it on other devices and share live scores.
-          </Typography>
-          <Button onClick={signIn} startIcon={<LogIn size={19} />} variant="outlined">Sign in</Button>
-        </Stack>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 4, pt: 3, borderTop: 1, borderColor: 'divider' }}>
+          Scoring as a guest, so matches stay on this device. Sign in to keep them safe, use them on other devices and share live scores.
+        </Typography>
       )}
     </Box>
   )

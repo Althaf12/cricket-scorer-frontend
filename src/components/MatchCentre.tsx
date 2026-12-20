@@ -49,7 +49,7 @@ function PerInnings({ view, children }: { view: MatchView; children: (innings: I
             return (
               <Chip
                 key={i.id} clickable onClick={() => setChosen(i.id)} aria-pressed={on} color={on ? 'primary' : 'default'} variant={on ? 'filled' : 'outlined'}
-                label={`${inningsName(view, i)} ${scoreText(i)}`} sx={{ height: 40, borderRadius: 99, px: 0.5, fontWeight: 700, fontSize: 14 }}
+                label={`${inningsName(view, i)} ${scoreText(i)}`} sx={{ height: 40, borderRadius: 99, px: 0.5, fontWeight: 500, fontSize: 14 }}
               />
             )
           })}
@@ -64,7 +64,7 @@ const number = { fontVariantNumeric: 'tabular-nums', px: { xs: 0.75, sm: 1.5 } }
 const Head = ({ first, rest }: { first: string; rest: [string, string][] }) => (
   <TableHead>
     <TableRow>
-      <TableCell sx={{ fontWeight: 800 }}>{first}</TableCell>
+      <TableCell sx={{ fontWeight: 600 }}>{first}</TableCell>
       {rest.map(([short, full]) => <TableCell key={short} align="right" sx={{ ...number, color: 'text.secondary' }}><abbr title={full} style={{ textDecoration: 'none' }}>{short}</abbr></TableCell>)}
     </TableRow>
   </TableHead>
@@ -94,12 +94,12 @@ export function Scorecard({ view, innings }: { view: MatchView; innings: Innings
                 return (
                   <TableRow key={c.playerId}>
                     <TableCell>
-                      <Typography sx={{ fontWeight: 700 }}>
+                      <Typography sx={{ fontWeight: 500 }}>
                         {name(c.playerId)}{player?.captain && ' (c)'}{player?.keeper && ' †'}
                       </Typography>
-                      <Typography variant="body2" sx={{ color: atCrease ? 'primary.main' : 'text.secondary' }}>{howOut(c, name)}</Typography>
+                      <Typography variant="body2" sx={{ color: atCrease ? 'text.primary' : 'text.secondary' }}>{howOut(c, name)}</Typography>
                     </TableCell>
-                    <TableCell align="right" sx={{ ...number, fontWeight: 800, fontSize: 16 }}>{c.runs}</TableCell>
+                    <TableCell align="right" sx={{ ...number, fontWeight: 600, fontSize: 16 }}>{c.runs}</TableCell>
                     <TableCell align="right" sx={number}>{c.balls}</TableCell>
                     <TableCell align="right" sx={number}>{c.fours}</TableCell>
                     <TableCell align="right" sx={number}>{c.sixes}</TableCell>
@@ -109,14 +109,14 @@ export function Scorecard({ view, innings }: { view: MatchView; innings: Innings
               })}
               <TableRow>
                 <TableCell>Extras {extraParts && <Typography component="span" variant="body2" color="text.secondary">({extraParts})</Typography>}</TableCell>
-                <TableCell align="right" sx={{ ...number, fontWeight: 800 }}>{extras.total}</TableCell>
+                <TableCell align="right" sx={{ ...number, fontWeight: 600 }}>{extras.total}</TableCell>
                 <TableCell colSpan={4} />
               </TableRow>
               <TableRow sx={{ '& td': { borderBottom: 0 } }}>
-                <TableCell sx={{ fontWeight: 800 }}>
+                <TableCell sx={{ fontWeight: 600 }}>
                   Total <Typography component="span" variant="body2" color="text.secondary">({oversText(innings.legalBalls, perOver)} ov, {runRate(innings.totalRuns, innings.legalBalls, perOver)} an over)</Typography>
                 </TableCell>
-                <TableCell align="right" colSpan={5} sx={{ ...number, fontWeight: 800, fontSize: 18 }}>{scoreText(innings)}</TableCell>
+                <TableCell align="right" colSpan={5} sx={{ ...number, fontWeight: 600, fontSize: 18 }}>{scoreText(innings)}</TableCell>
               </TableRow>
             </TableBody>
           </Table>
@@ -138,11 +138,11 @@ export function Scorecard({ view, innings }: { view: MatchView; innings: Innings
             <TableBody>
               {[...engine.bowling.values()].map((c) => (
                 <TableRow key={c.playerId} sx={{ '&:last-child td': { borderBottom: 0 } }}>
-                  <TableCell sx={{ fontWeight: 700 }}>{name(c.playerId)}</TableCell>
+                  <TableCell sx={{ fontWeight: 500 }}>{name(c.playerId)}</TableCell>
                   <TableCell align="right" sx={number}>{oversText(c.legalBalls, perOver)}</TableCell>
                   <TableCell align="right" sx={number}>{c.maidens}</TableCell>
                   <TableCell align="right" sx={number}>{c.runs}</TableCell>
-                  <TableCell align="right" sx={{ ...number, fontWeight: 800, fontSize: 16 }}>{c.wickets}</TableCell>
+                  <TableCell align="right" sx={{ ...number, fontWeight: 600, fontSize: 16 }}>{c.wickets}</TableCell>
                   <TableCell align="right" sx={number}>{c.dots}</TableCell>
                   <TableCell align="right" sx={number}>{runRate(c.runs, c.legalBalls, perOver)}</TableCell>
                 </TableRow>
@@ -158,7 +158,7 @@ export function Scorecard({ view, innings }: { view: MatchView; innings: Innings
             <Typography variant="h3" sx={{ mb: 1 }}>Fall of wickets</Typography>
             {engine.fallOfWickets.map((w) => (
               <Stack key={w.wicket} direction="row" sx={{ gap: 1.5, py: 0.6 }}>
-                <Typography sx={{ fontWeight: 800, width: 62, fontVariantNumeric: 'tabular-nums' }}>{w.runs}/{w.wicket}</Typography>
+                <Typography sx={{ fontWeight: 600, width: 62, fontVariantNumeric: 'tabular-nums' }}>{w.runs}/{w.wicket}</Typography>
                 <Typography sx={{ flex: 1 }}>{name(w.playerId)}</Typography>
                 <Typography color="text.secondary">{oversText(w.legalBalls, perOver)} ov</Typography>
               </Stack>
@@ -171,9 +171,9 @@ export function Scorecard({ view, innings }: { view: MatchView; innings: Innings
             <Box key={n} sx={{ py: 0.75 }}>
               <Stack direction="row" sx={{ justifyContent: 'space-between', gap: 1 }}>
                 <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>{name(p.batters[0])} {p.contributions[0]}{p.batters[1] ? `, ${name(p.batters[1])} ${p.contributions[1]}` : ', batting alone'}</Typography>
-                <Typography variant="body2" sx={{ fontWeight: 800, whiteSpace: 'nowrap' }}>{p.runs}{p.unbroken && '*'} ({p.balls})</Typography>
+                <Typography variant="body2" sx={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{p.runs}{p.unbroken && '*'} ({p.balls})</Typography>
               </Stack>
-              <Box sx={{ height: 6, mt: 0.5, borderRadius: 9, width: `${Math.max(1, (p.runs / longest) * 100)}%`, bgcolor: 'primary.main' }} />
+              <Box sx={{ height: 6, mt: 0.5, borderRadius: 9, width: `${Math.max(1, (p.runs / longest) * 100)}%`, bgcolor: 'text.secondary', opacity: 0.5 }} />
             </Box>
           ))}
         </Card>
@@ -190,8 +190,8 @@ function Commentary({ view, innings }: { view: MatchView; innings: InningsView }
       {overs.map((o) => (
         <Card key={o.number}>
           <Stack direction="row" sx={{ justifyContent: 'space-between', px: 2, py: 1.25, bgcolor: 'action.hover' }}>
-            <Typography sx={{ fontWeight: 800 }}>Over {o.number + 1} <Typography component="span" color="text.secondary">{name(o.bowlerId)}, {plural(o.runs, 'run')}</Typography></Typography>
-            <Typography sx={{ fontWeight: 800 }}>{o.total}/{o.totalWickets}</Typography>
+            <Typography sx={{ fontWeight: 600 }}>Over {o.number + 1} <Typography component="span" color="text.secondary">{name(o.bowlerId)}, {plural(o.runs, 'run')}</Typography></Typography>
+            <Typography sx={{ fontWeight: 600 }}>{o.total}/{o.totalWickets}</Typography>
           </Stack>
           {o.balls.toReversed().map((d) => (
             <Stack key={d.eventId} direction="row" sx={{ gap: 1.5, px: 2, py: 1.1, alignItems: 'center', borderTop: 1, borderColor: 'divider' }}>
@@ -222,8 +222,8 @@ function Charts({ view }: { view: MatchView }) {
           <Table size="small" aria-label="Over by over">
             <TableHead>
               <TableRow>
-                <TableCell sx={{ fontWeight: 800 }}>Over</TableCell>
-                {main.map((i) => <TableCell key={i.id} align="right" sx={{ fontWeight: 800 }}>{inningsName(view, i)}</TableCell>)}
+                <TableCell sx={{ fontWeight: 600 }}>Over</TableCell>
+                {main.map((i) => <TableCell key={i.id} align="right" sx={{ fontWeight: 600 }}>{inningsName(view, i)}</TableCell>)}
               </TableRow>
             </TableHead>
             <TableBody>

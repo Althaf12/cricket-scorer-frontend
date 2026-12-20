@@ -18,7 +18,7 @@ const Question = ({ title, text, children }: { title: string; text?: string; chi
 const Row = ({ name, note, figures, disabled, onClick }: { name: string; note?: string; figures?: string; disabled?: boolean; onClick: () => void }) => (
   <ListItemButton disabled={disabled} onClick={onClick} sx={{ minHeight: 52, border: 1, borderColor: 'divider', mb: 1, gap: 1.5 }}>
     <Box sx={{ flex: 1, minWidth: 0 }}>
-      <Typography sx={{ fontWeight: 700, overflowWrap: 'anywhere' }}>{name}</Typography>
+      <Typography sx={{ fontWeight: 500, overflowWrap: 'anywhere' }}>{name}</Typography>
       {note && <Typography variant="body2" color="text.secondary">{note}</Typography>}
     </Box>
     {figures && <Typography variant="score" sx={{ fontSize: 20 }}>{figures}</Typography>}

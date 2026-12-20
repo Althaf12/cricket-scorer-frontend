@@ -50,7 +50,7 @@ export function Section({ title, action, children, sx }: { title: string; action
 export function Empty({ icon: Icon, title, text, action }: { icon: LucideIcon; title: string; text: string; action?: ReactNode }) {
   return (
     <Card sx={{ p: 4, textAlign: 'center', borderStyle: 'dashed' }}>
-      <Box sx={{ color: 'primary.main', mb: 1 }}><Icon size={36} strokeWidth={1.6} /></Box>
+      <Box sx={{ color: 'text.secondary', mb: 1 }}><Icon size={36} strokeWidth={1.6} /></Box>
       <Typography variant="h3" component="p">{title}</Typography>
       <Typography color="text.secondary" sx={{ mt: 0.5, mb: action ? 2.5 : 0, mx: 'auto', maxWidth: 420 }}>{text}</Typography>
       {action}
@@ -85,7 +85,7 @@ export const problemText = (e: unknown) =>
 
 export function LinkCard({ to, children, sx }: { to: string; children: ReactNode; sx?: SxProps<Theme> }) {
   return (
-    <Card sx={{ transition: 'border-color .15s', '&:hover': { borderColor: 'primary.main' }, ...sx }}>
+    <Card sx={{ transition: 'border-color .15s', '&:hover': { borderColor: 'text.disabled' }, ...sx }}>
       <CardActionArea component={Link} to={to} sx={{ p: 2, height: '100%' }}>{children}</CardActionArea>
     </Card>
   )

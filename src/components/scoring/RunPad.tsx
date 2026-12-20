@@ -96,7 +96,7 @@ function Key({ children, onClick, look = 'plain', big, label }: { children: Reac
           wicket: { bgcolor: board.red, borderColor: 'transparent', color: '#2d0603' },
         }
         return {
-          minHeight: { xs: 62, md: 72 }, borderRadius: '16px', border: '1px solid', fontWeight: 800, fontSize: big ? 34 : 16,
+          minHeight: { xs: 62, md: 72 }, borderRadius: '16px', border: '1px solid', fontWeight: 600, fontSize: big ? 34 : 16,
           fontFamily: big ? '"Barlow Condensed", sans-serif' : 'inherit', transition: 'transform .08s, background-color .15s',
           '&:active': { transform: 'scale(.95)' },
           ...looks[look],

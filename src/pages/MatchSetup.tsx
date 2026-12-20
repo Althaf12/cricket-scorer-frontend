@@ -192,7 +192,7 @@ function Basics({ form, change, teams, tournaments }: StepProps & { tournaments:
               {offered.map((t) => (
                 <MenuItem key={t.id} value={t.id} disabled={t.id === form[n ? 'teamAId' : 'teamBId']}>{t.name}</MenuItem>
               ))}
-              <MenuItem value="new" sx={{ color: 'primary.main', fontWeight: 700, gap: 1 }}><Plus size={18} /> Create a team</MenuItem>
+              <MenuItem value="new" sx={{ fontWeight: 500, gap: 1 }}><Plus size={18} /> Create a team</MenuItem>
             </TextField>
           ))}
         </Box>
@@ -340,7 +340,7 @@ function SidePicker({ team, players, size, chosen, opponents, onChange }: {
         {chosen.map((e, n) => (
           <Stack key={e.playerId} direction="row" sx={{ alignItems: 'center', minHeight: 48, borderTop: n ? 1 : 0, borderColor: 'divider' }}>
             <Typography variant="score" color="text.secondary" sx={{ width: 30, fontSize: 20 }}>{n + 1}</Typography>
-            <Typography sx={{ flex: 1, fontWeight: 700, minWidth: 0, overflowWrap: 'anywhere' }}>{name(e.playerId)}</Typography>
+            <Typography sx={{ flex: 1, fontWeight: 500, minWidth: 0, overflowWrap: 'anywhere' }}>{name(e.playerId)}</Typography>
             <RoleButton label="Captain" short="C" on={e.captain} onClick={() => mark('captain', e.playerId)} />
             <RoleButton label="Wicketkeeper" short="WK" on={e.keeper} onClick={() => mark('keeper', e.playerId)} />
             <IconButton size="small" disabled={n === 0} onClick={() => move(n, n - 1)} aria-label={`Move ${name(e.playerId)} up`}><ArrowUp size={18} /></IconButton>
@@ -416,7 +416,7 @@ function Toss({ form, change, teams }: StepProps) {
           <Box
             aria-hidden
             sx={{
-              width: 52, height: 52, borderRadius: 99, display: 'grid', placeItems: 'center', fontWeight: 800, color: '#2a1c00', bgcolor: '#ffc247',
+              width: 52, height: 52, borderRadius: 99, display: 'grid', placeItems: 'center', fontWeight: 600, color: '#2a1c00', bgcolor: '#ffc247',
               boxShadow: 'inset 0 0 0 4px rgba(0,0,0,.16)', transition: 'transform 1s cubic-bezier(.2,.7,.3,1)', transform: `rotateX(${(coin?.turns ?? 0) * 360}deg)`,
             }}
           >
@@ -424,7 +424,7 @@ function Toss({ form, change, teams }: StepProps) {
           </Box>
         </Box>
         <Button onClick={flip}>No coin? Flip one here</Button>
-        <Typography role="status" sx={{ fontWeight: 800 }}>{coin?.side}</Typography>
+        <Typography role="status" sx={{ fontWeight: 600 }}>{coin?.side}</Typography>
       </Stack>
       {form.matchDate && form.matchDate > todayIso() && <Alert severity="info" sx={{ mt: 2 }}>This match is dated in the future. Use “Save for later” to keep it as a fixture.</Alert>}
       <Typography color="text.secondary" variant="body2" sx={{ mt: 2 }}>{plural(form.oversPerInnings, 'over')} each, {form.playersPerTeam} players per side.</Typography>

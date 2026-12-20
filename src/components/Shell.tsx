@@ -36,7 +36,7 @@ export function Shell() {
           sx={{ position: 'sticky', top: 0, height: '100dvh', p: 2, borderRight: 1, borderColor: 'divider', bgcolor: 'background.paper' }}
         >
           <Logo />
-          <Button component={Link} to="/matches/new" variant="contained" startIcon={<Plus size={20} />} sx={{ my: 2.5 }}>New match</Button>
+          <Button component={Link} to="/matches/new" variant="outlined" startIcon={<Plus size={20} />} sx={{ my: 2.5 }}>New match</Button>
           <List sx={{ flex: 1, display: 'grid', alignContent: 'start', gap: 0.5 }}>
             {PLACES.map(({ to, label, icon: Icon }) => (
               <ListItemButton key={to} component={Link} to={to} selected={here === to} aria-current={here === to ? 'page' : undefined}>
@@ -76,7 +76,7 @@ export function Shell() {
             {PLACES.map(({ to, label, icon: Icon }) => (
               <BottomNavigationAction
                 key={to} component={Link} to={to} value={to} label={label} icon={<Icon size={22} />}
-                aria-current={here === to ? 'page' : undefined} sx={{ minWidth: 0, gap: 0.5, '& .MuiBottomNavigationAction-label': { fontSize: '0.72rem !important', fontWeight: 700 } }}
+                aria-current={here === to ? 'page' : undefined} sx={{ minWidth: 0, gap: 0.5, '& .MuiBottomNavigationAction-label': { fontSize: '0.72rem !important', fontWeight: 500 } }}
               />
             ))}
           </BottomNavigation>
@@ -130,7 +130,7 @@ function Account({ row }: { row?: boolean }) {
       )}
       <ThemeToggle />
       <Menu anchorEl={anchor} open={!!anchor} onClose={close}>
-        <Typography sx={{ px: 2, pb: 1, fontWeight: 700 }}>{user.username}</Typography>
+        <Typography sx={{ px: 2, pb: 1, fontWeight: 500 }}>{user.username}</Typography>
         <Divider />
         <MenuItem component={Link} to="/import" onClick={close}><ListItemIcon><Upload size={18} /></ListItemIcon>Import from this device</MenuItem>
         <MenuItem component="a" href={import.meta.env.VITE_MAIN_SITE_URL}><ListItemIcon><Grid2x2 size={18} /></ListItemIcon>All Eternivity apps</MenuItem>

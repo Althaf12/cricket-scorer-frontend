@@ -107,7 +107,7 @@ function Career({ stats: { matches, batting: b, bowling: w, fielding: f, recent 
             <LinkCard key={r.matchId} to={`/matches/${r.matchId}`}>
               <Stack direction="row" sx={{ alignItems: 'center', gap: 2 }}>
                 <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <Typography sx={{ fontWeight: 700 }}>v {r.opponent}</Typography>
+                  <Typography sx={{ fontWeight: 500 }}>v {r.opponent}</Typography>
                   <Typography variant="body2" color="text.secondary">{dateText(r.matchDate)}</Typography>
                 </Box>
                 <Figure value={r.runs === null ? '–' : `${r.runs}${r.out ? '' : '*'}`} label="Runs" />
@@ -133,7 +133,7 @@ function Figures({ lead, rest }: { lead: [string, number]; rest: [string, string
   return (
     <Card sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '180px 1fr' } }}>
       <Box sx={{ p: 2.5, borderRight: { sm: 1 }, borderBottom: { xs: 1, sm: 0 }, borderColor: { xs: 'divider', sm: 'divider' } }}>
-        <Typography variant="score" sx={{ fontSize: 60, lineHeight: 0.95 }} color="primary">{lead[1]}</Typography>
+        <Typography variant="score" sx={{ fontSize: 60, lineHeight: 0.95 }}>{lead[1]}</Typography>
         <Typography color="text.secondary">{lead[0]}</Typography>
       </Box>
       <Box component="dl" sx={{ m: 0, p: 2.5, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 2 }}>
