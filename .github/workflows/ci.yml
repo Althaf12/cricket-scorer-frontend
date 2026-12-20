@@ -1,10 +1,15 @@
-# Tests only. Nothing is deployed from here.
-name: Cricket Scorer Frontend Tests
+# Tests and builds on GitHub's machines, then the runner on the Pi installs the finished site.
+# Nothing is built on the Pi. One-time server setup: deploy/README.md in cricket-scorer-backend.
+name: Cricket Scorer Frontend
 
 on:
   push:
     branches: ["main"]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -19,3 +24,28 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          name: site
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, Linux, ARM64]
+    concurrency:
+      group: cricket-scorer-frontend-deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: ${{ runner.temp }}/site
+      - name: Install on the Pi
+        run: sudo /usr/local/sbin/cricket-scorer-deploy frontend "$RUNNER_TEMP/site" "$GITHUB_SHA"
+      - name: Clean up
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/site"
