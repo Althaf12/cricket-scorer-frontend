@@ -36,7 +36,7 @@ export async function open(browser, { user = null, ...options } = {}) {
 function token(user) {
   const part = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url')
   const now = Math.floor(Date.now() / 1000)
-  const body = `${part({ alg: 'HS256', typ: 'JWT' })}.${part({ sub: user.userId, username: user.username, email: user.email, iat: now, exp: now + 3600 })}`
+  const body = `${part({ alg: 'HS256', typ: 'JWT' })}.${part({ sub: user.userId, type: 'access', username: user.username, email: user.email, iat: now, exp: now + 3600 })}`
   return `${body}.${createHmac('sha256', 'test-only-secret-that-is-long-enough-for-hmac-signing!!').update(body).digest('base64url')}`
 }
 
