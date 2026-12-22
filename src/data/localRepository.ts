@@ -79,8 +79,30 @@ async function saveMatch(r: MatchRequest, kept: Pick<MatchView['match'], 'id' | 
   return view
 }
 
-const allMatches = async () => (await db()).getAll('matches')
-const getMatch = async (id: string) => found((await db()).get('matches', id))
+/**
+ * Shows each team and player by their name as it is now, as the server does, so a rename reaches
+ * every match. Someone deleted since keeps the name stored with the match.
+ */
+async function withCurrentNames(views: MatchView[]): Promise<MatchView[]> {
+  if (!views.length) return views
+  const [teamList, playerList] = await Promise.all([teams.list(), players.list()])
+  const teamNames = new Map(teamList.map((t) => [t.id, t]))
+  const playerNames = new Map(playerList.map((p) => [p.id, p.displayName || p.fullName]))
+  return views.map((view) => ({
+    ...view,
+    teams: view.teams.map((side) => {
+      const team = teamNames.get(side.id)
+      return {
+        ...side,
+        ...(team && { name: team.name, shortName: team.shortName, logoUrl: team.logoUrl }),
+        players: side.players.map((p) => ({ ...p, name: playerNames.get(p.playerId) ?? p.name })),
+      }
+    }),
+  }))
+}
+
+const allMatches = async () => withCurrentNames(await (await db()).getAll('matches'))
+const getMatch = async (id: string) => (await withCurrentNames([await found((await db()).get('matches', id))]))[0]
 
 export const localRepository: Repository = {
   players: { ...players, stats: async (id) => careerStats(await allMatches(), id) },
