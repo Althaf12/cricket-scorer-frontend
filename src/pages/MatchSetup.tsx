@@ -5,6 +5,7 @@ import {
 import { ArrowDown, ArrowUp, ChevronDown, Plus, UserPlus, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { CoinFlip } from '../components/CoinFlip'
 import { Crest } from '../components/match'
 import QuickMatch from './QuickMatch'
 import { PlayerPicker } from '../components/PlayerPicker'
@@ -384,13 +385,8 @@ const RoleButton = ({ label, short, on, onClick }: { label: string; short: strin
 )
 
 function Toss({ form, change, teams }: StepProps) {
-  const [coin, setCoin] = useState<{ side: 'Heads' | 'Tails'; turns: number } | null>(null)
   const sides = [form.teamAId, form.teamBId].map((id) => teams.find((t) => t.id === id)!)
   const winner = sides.find((t) => t.id === form.tossWinnerId)
-  const flip = () => {
-    const heads = crypto.getRandomValues(new Uint8Array(1))[0] < 128
-    setCoin({ side: heads ? 'Heads' : 'Tails', turns: (coin?.turns ?? 0) + 3 })
-  }
   return (
     <>
       <Group title="Who won the toss?">
@@ -413,21 +409,7 @@ function Toss({ form, change, teams }: StepProps) {
           </ToggleButtonGroup>
         </Group>
       )}
-      <Stack direction="row" sx={{ alignItems: 'center', gap: 2, px: 1 }}>
-        <Box sx={{ perspective: 400 }}>
-          <Box
-            aria-hidden
-            sx={{
-              width: 52, height: 52, borderRadius: 99, display: 'grid', placeItems: 'center', fontWeight: 600, color: '#2a1c00', bgcolor: '#ffc247',
-              boxShadow: 'inset 0 0 0 4px rgba(0,0,0,.16)', transition: 'transform 1s cubic-bezier(.2,.7,.3,1)', transform: `rotateX(${(coin?.turns ?? 0) * 360}deg)`,
-            }}
-          >
-            {coin?.side[0] ?? '?'}
-          </Box>
-        </Box>
-        <Button onClick={flip}>No coin? Flip one here</Button>
-        <Typography role="status" sx={{ fontWeight: 600 }}>{coin?.side}</Typography>
-      </Stack>
+      <CoinFlip />
       {form.matchDate && form.matchDate > todayIso() && <Alert severity="info" sx={{ mt: 2 }}>This match is dated in the future. Use “Save for later” to keep it as a fixture.</Alert>}
       <Typography color="text.secondary" variant="body2" sx={{ mt: 2 }}>{plural(form.oversPerInnings, 'over')} each, {form.playersPerTeam} players per side.</Typography>
     </>

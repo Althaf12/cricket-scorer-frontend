@@ -2,6 +2,7 @@ import { Autocomplete, Box, Button, Card, Collapse, FormControlLabel, Stack, Swi
 import { ChevronDown } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { CoinFlip } from '../components/CoinFlip'
 import { Loaded, Page, problemText, useFeedback } from '../components/ui'
 import { quickProblem, teamFor, tidyName } from '../data/quickTeams'
 import { useChange, useTeams } from '../data/queries'
@@ -99,9 +100,7 @@ function QuickForm({ saved, editing }: { saved: Team[]; editing?: MatchView }) {
 
   return (
     <>
-      <Typography color="text.secondary" sx={{ mb: 2 }}>
-        Score ball by ball with team names only. Players show as Player 1, Player 2 and so on.
-      </Typography>
+      <Typography color="text.secondary" sx={{ mb: 2 }}>Score ball by ball with team names only.</Typography>
       <Group title="Teams">
         <Box sx={halves}>
           {teamField('teamA', 'First team')}
@@ -124,6 +123,7 @@ function QuickForm({ saved, editing }: { saved: Team[]; editing?: MatchView }) {
             <ToggleButton value="BAT" sx={{ py: 1.25 }}>Chose to bat</ToggleButton>
             <ToggleButton value="BOWL" sx={{ py: 1.25 }}>Chose to bowl</ToggleButton>
           </ToggleButtonGroup>
+          <CoinFlip />
         </Stack>
       </Group>
       <Button color="inherit" onClick={() => setMore(!more)} aria-expanded={more} endIcon={<ChevronDown size={18} style={{ transform: more ? 'rotate(180deg)' : undefined, transition: 'transform .2s' }} />}>
