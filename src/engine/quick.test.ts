@@ -3,6 +3,7 @@ import { applyOperation, type Operation } from './operations'
 import { testMatch } from './testMatch'
 import { quickOnField, quickOpening } from './quick'
 import type { BallInput, MatchInfo, MatchView } from '../types/match'
+import { describeBall, namesIn } from '../utils/text'
 
 let n = 0
 
@@ -84,5 +85,21 @@ describe('quick match field', () => {
     const two = bowl(one, { dismissalType: 'BOWLED' })
     expect(two.innings[0].status).toBe('ONGOING')
     expect(quickOnField(superOver(two), superOver(two).innings[0])).toBeNull()
+  })
+})
+
+describe('quick match commentary', () => {
+  it('describes balls without naming the stand-in players', () => {
+    const view = bowl(bowl(started(), { batterRuns: 4, boundary: true }), { dismissalType: 'CAUGHT', fielderId: 'b3' })
+    const [four, out] = view.innings[0].deliveries
+    expect(describeBall(four, namesIn(view))).toBe('FOUR')
+    expect(describeBall(out, namesIn(view))).toBe('OUT! caught')
+  })
+
+  it('still names players in a full match', () => {
+    const full = testMatch({ oversPerInnings: 3 })
+    let view = applyOperation(full, quickOpening(full, 'a'))
+    view = bowl(view, { dismissalType: 'BOWLED' })
+    expect(describeBall(view.innings[0].deliveries[0], namesIn(view))).toBe('Player b1 to Player a1: OUT! Player a1 bowled')
   })
 })
