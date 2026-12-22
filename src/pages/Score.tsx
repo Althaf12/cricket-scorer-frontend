@@ -71,8 +71,6 @@ function Console({ view, scorer }: { view: MatchView; scorer: Scorer }) {
     navigator.vibrate?.(12)
     run({ type: 'ball', ball: { ...nextBall(on), ...entry } })
   }
-  const undo = () => innings && run({ type: 'undo', eventId: innings.deliveries.at(-1)?.eventId ?? null })
-
   // A quick match never asks who bats or bowls: the next stand-ins come on by themselves.
   const quick = match.quick
   const quickChoice = quick && active && scorer.state.sync !== 'locked' ? quickOnField(view, active) : null
@@ -84,6 +82,11 @@ function Console({ view, scorer }: { view: MatchView; scorer: Scorer }) {
     tried.current = pending
     run(JSON.parse(pending) as Operation)
   }, [pending, run])
+  const undo = () => {
+    // An undo can bring back the very choice made before, which must then be made again.
+    tried.current = ''
+    if (innings) run({ type: 'undo', eventId: innings.deliveries.at(-1)?.eventId ?? null })
+  }
   /** At the end of the first innings, whether the last batter plays on can still be changed. Both sides then follow it. */
   const choice = lastBatterChoice(view)
   const lastBatter = () => {

@@ -53,7 +53,7 @@ function Details({ view }: { view: MatchView }) {
       }
     >
       <Box ref={setPicture}><LiveBoard view={view} /></Box>
-      <Stack direction="row" className="no-print" sx={{ gap: 1.5, mt: over ? 0 : 2.5, mb: 2.5, flexWrap: 'wrap' }}>
+      <Stack direction="row" className="no-print" sx={{ gap: 1.5, mt: over && !match.quick ? 0 : 2.5, mb: 2.5, flexWrap: 'wrap' }}>
         {!over && (
           <Button component={Link} to={`/matches/${match.id}/score`} variant="contained" size="large" startIcon={<Play size={19} />} sx={{ flex: { xs: 1, sm: 'none' } }}>
             {planned ? 'Start scoring' : 'Continue scoring'}

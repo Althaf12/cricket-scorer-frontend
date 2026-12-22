@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "fixtures": "node scripts/check-fixtures.mjs",
-    "e2e": "node e2e/session.mjs && node e2e/guest.mjs && node e2e/last-batter.mjs && node e2e/live.mjs"
+    "e2e": "node e2e/session.mjs && node e2e/guest.mjs && node e2e/last-batter.mjs && node e2e/live.mjs && node e2e/quick.mjs"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
