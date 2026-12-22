@@ -5,3 +5,4 @@ e2e-results/
 .env
 .env.local
 .vscode/
+tsconfig.tsbuildinfo
