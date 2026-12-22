@@ -134,13 +134,17 @@ export function describeBall(d: DeliveryView, name: (id: string | null) => strin
   if (d.dismissalType) {
     const fielder = name(d.fielderId)
     const how = DISMISSALS[d.dismissalType].toLowerCase().replace('lbw', 'LBW')
-    parts.push(`OUT! ${name(d.dismissedPlayerId)} ${how}${fielder && d.dismissalType !== 'CAUGHT_AND_BOWLED' ? ` (${fielder})` : ''}`)
+    const out = [name(d.dismissedPlayerId), how].filter(Boolean).join(' ')
+    parts.push(`OUT! ${out}${fielder && d.dismissalType !== 'CAUGHT_AND_BOWLED' ? ` (${fielder})` : ''}`)
   }
-  return `${name(d.bowlerId)} to ${striker}: ${parts.join(', ')}`
+  // Quick matches name nobody, so there is no "bowler to batter".
+  const who = name(d.bowlerId) && striker ? `${name(d.bowlerId)} to ${striker}: ` : ''
+  return who + parts.join(', ')
 }
 
+/** Player names by id. A quick match's stand-ins have none: its scoring is team-level only. */
 export const namesIn = (view: MatchView) => {
-  const names = new Map(view.teams.flatMap((t) => t.players.map((p) => [p.playerId, p.name])))
+  const names = new Map(view.match.quick ? [] : view.teams.flatMap((t) => t.players.map((p) => [p.playerId, p.name])))
   return (id: string | null) => (id && names.get(id)) || ''
 }
 

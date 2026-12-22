@@ -126,7 +126,10 @@ export function MatchCard({ view }: { view: MatchView }) {
     <LinkCard to={`/matches/${match.id}`}>
       <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'flex-start', gap: 1, mb: 1.5 }}>
         <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>{match.title || matchLine(match)}</Typography>
-        <StatusChip view={view} />
+        <Stack direction="row" sx={{ gap: 0.75, flexShrink: 0 }}>
+          {match.quick && <Chip size="small" variant="outlined" label="Quick" />}
+          <StatusChip view={view} />
+        </Stack>
       </Stack>
       <Stack sx={{ gap: 1 }}>
         {teams.map((t) => (

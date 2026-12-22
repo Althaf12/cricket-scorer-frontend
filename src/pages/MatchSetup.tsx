@@ -6,6 +6,7 @@ import { ArrowDown, ArrowUp, ChevronDown, Plus, UserPlus, X } from 'lucide-react
 import { useState, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Crest } from '../components/match'
+import QuickMatch from './QuickMatch'
 import { PlayerPicker } from '../components/PlayerPicker'
 import { TeamForm } from '../components/rosterForms'
 import { Loaded, Page, problemText, useFeedback } from '../components/ui'
@@ -20,7 +21,7 @@ const MAX_SQUAD = 20
 
 const blank = (tournamentId: string | null): MatchRequest => ({
   title: null, teamAId: '', teamBId: '', tournamentId, stage: tournamentId ? 'LEAGUE' : null, matchNumber: null, matchFormat: 'T20',
-  oversPerInnings: 20, playersPerTeam: 11, maxOversPerBowler: 4, ballsPerOver: 6, freeHitEnabled: true, superOverEnabled: true, lastManStands: false,
+  oversPerInnings: 20, playersPerTeam: 11, maxOversPerBowler: 4, ballsPerOver: 6, freeHitEnabled: true, superOverEnabled: true, lastManStands: false, quick: false,
   wideRuns: 1, noBallRuns: 1, ballType: null, venue: null, matchDate: todayIso(), tossWinnerId: null, tossDecision: null,
   teamASquad: [], teamBSquad: [],
 })
@@ -40,6 +41,7 @@ export function NewMatch() {
 export function EditMatch() {
   const { id = '' } = useParams()
   const match = useMatch(id)
+  if (match.data?.match.quick) return <QuickMatch editing={match.data} />
   return match.data ? (
     <Setup initial={requestOf(match.data)} matchId={id} title="Match setup" back={`/matches/${id}`} />
   ) : (

@@ -1,5 +1,5 @@
-import { Button, Tab, Tabs, Typography } from '@mui/material'
-import { Plus, Swords } from 'lucide-react'
+import { Button, Stack, Tab, Tabs, Typography } from '@mui/material'
+import { Plus, Swords, Zap } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CardGrid, MatchCard } from '../components/match'
@@ -17,7 +17,12 @@ const FILTERS: Record<string, (v: MatchView) => boolean> = {
 export default function Matches() {
   const matches = useMatches()
   const [filter, setFilter] = useState('All')
-  const add = <Button component={Link} to="/matches/new" variant="contained" startIcon={<Plus size={20} />}>New match</Button>
+  const add = (
+    <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap' }}>
+      <Button component={Link} to="/matches/quick" startIcon={<Zap size={20} />}>Quick match</Button>
+      <Button component={Link} to="/matches/new" variant="contained" startIcon={<Plus size={20} />}>New match</Button>
+    </Stack>
+  )
   return (
     <Page title="Matches" actions={!!matches.data?.length && add}>
       <Loaded query={matches} height={160}>

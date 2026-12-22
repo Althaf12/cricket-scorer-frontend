@@ -80,7 +80,8 @@ function InPlay({ view, innings, onBall, corner }: { view: MatchView; innings: I
         </Typography>
       )}
 
-      <Box sx={{ mt: 2, pt: 1.5, borderTop: 1, borderColor: 'board.line', display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1.4fr 1fr' }, columnGap: 4 }}>
+      {/* A quick match has stand-in players: no batter or bowler figures. */}
+      {!match.quick && <Box sx={{ mt: 2, pt: 1.5, borderTop: 1, borderColor: 'board.line', display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1.4fr 1fr' }, columnGap: 4 }}>
         <Box>
           {[innings.strikerId, innings.nonStrikerId].map((id, n) => {
             const card = id ? engine.batting.get(id) : undefined
@@ -97,7 +98,7 @@ function InPlay({ view, innings, onBall, corner }: { view: MatchView; innings: I
           })}
         </Box>
         <BowlerLine name={innings.bowlerId ? name(innings.bowlerId) : 'Next bowler'} card={innings.bowlerId ? engine.bowling.get(innings.bowlerId) : undefined} perOver={perOver} />
-      </Box>
+      </Box>}
 
       {engine.freeHitNext && (
         <Typography sx={{ mt: 1.5, py: 0.75, borderRadius: 2, textAlign: 'center', fontWeight: 800, bgcolor: 'board.amber', color: '#2a1c00' }}>Free hit</Typography>

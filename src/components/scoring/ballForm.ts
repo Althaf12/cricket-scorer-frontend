@@ -1,4 +1,4 @@
-import { EITHER_BATTER, isEvent } from '../../engine/innings'
+import { ALL_DISMISSALS, dismissalAllowed, EITHER_BATTER, isEvent } from '../../engine/innings'
 import type { BallInput, DismissalType, ExtraType } from '../../types/match'
 
 /** How a ball is entered on screen: one number of runs, whose meaning depends on the kind of delivery. */
@@ -66,6 +66,35 @@ export function fromForm(f: BallForm, ids: { eventId: string; inningsId: string 
     dismissedPlayerId: f.dismissalType && (EITHER_BATTER.includes(f.dismissalType) ? f.outId : f.strikerId),
     fielderId: f.dismissalType && needsFielder(f.dismissalType) ? f.fielderId : null,
     commentary: f.commentary.trim() || null,
+  }
+}
+
+export const DELIVERY_TYPES: readonly ExtraType[] = ['NONE', 'WIDE', 'NO_BALL', 'BYE', 'LEG_BYE', 'PENALTY']
+
+/** Dismissals that need a named batter, so a quick match (stand-in players) never offers them. */
+const NAMED_ONLY: readonly DismissalType[] = ['RETIRED_HURT', 'RETIRED_OUT', 'TIMED_OUT']
+
+/** The dismissals possible on this ball. Recording a wicket never offers a penalty delivery. */
+export function wicketChoices({ freeHit, quick, mode }: { freeHit: boolean; quick: boolean; mode: 'wicket' | 'edit' }): DismissalType[] {
+  return ALL_DISMISSALS.filter((d) =>
+    !(quick && NAMED_ONLY.includes(d))
+    && DELIVERY_TYPES.some((type) => dismissalAllowed(d, type, freeHit) && (mode === 'edit' || type !== 'PENALTY')),
+  )
+}
+
+const KEEPS_RUNS: readonly string[] = ['RUN_OUT', 'OBSTRUCTING_THE_FIELD', 'HIT_THE_BALL_TWICE']
+
+/** The form after choosing how the batter was out (or not out). Either batter defaults to the striker. */
+export function chooseDismissal(form: BallForm, next: DismissalType | null, freeHit: boolean, keeperId: string | null): BallForm {
+  const keepsRuns = next === null || KEEPS_RUNS.includes(next)
+  return {
+    ...form,
+    dismissalType: next,
+    extraType: next && !dismissalAllowed(next, form.extraType, freeHit) ? 'NONE' : form.extraType,
+    runs: keepsRuns ? form.runs : 0,
+    boundary: keepsRuns && form.boundary,
+    outId: next && (EITHER_BATTER.includes(next) ? form.outId ?? form.strikerId : form.strikerId),
+    fielderId: next === 'STUMPED' ? keeperId : null,
   }
 }
 

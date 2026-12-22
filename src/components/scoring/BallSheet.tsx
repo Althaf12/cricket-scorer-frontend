@@ -1,11 +1,11 @@
 import { Alert, Box, Button, MenuItem, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import { useState, type ReactNode } from 'react'
-import { ALL_DISMISSALS, dismissalAllowed, EITHER_BATTER, isEvent } from '../../engine/innings'
+import { dismissalAllowed, EITHER_BATTER, isEvent } from '../../engine/innings'
 import { engineFor } from '../../engine/operations'
 import type { BallInput, DismissalType, ExtraType, InningsView, MatchView, SquadPlayer } from '../../types/match'
 import { DISMISSALS } from '../../utils/text'
 import { Sheet } from '../ui'
-import { fromForm, needsFielder, toForm, type BallForm } from './ballForm'
+import { chooseDismissal, fromForm, needsFielder, toForm, wicketChoices, type BallForm } from './ballForm'
 
 const DELIVERIES: [ExtraType, string][] = [['NONE', 'Fair ball'], ['WIDE', 'Wide'], ['NO_BALL', 'No-ball'], ['BYE', 'Byes'], ['LEG_BYE', 'Leg byes'], ['PENALTY', 'Penalty']]
 
@@ -59,22 +59,12 @@ function Form({ mode, view, innings, ball, onClose, onSave }: Props) {
     }
   }
 
-  const chooseHow = (next: DismissalType | null) => {
-    const delivery = next && !dismissalAllowed(next, form.extraType, before.freeHitNext) ? 'NONE' : form.extraType
-    const keepsRuns = next === null || ['RUN_OUT', 'OBSTRUCTING_THE_FIELD', 'HIT_THE_BALL_TWICE'].includes(next)
-    set({
-      dismissalType: next,
-      extraType: delivery,
-      runs: keepsRuns ? form.runs : 0,
-      boundary: keepsRuns && form.boundary,
-      outId: next && (EITHER_BATTER.includes(next) ? form.outId ?? form.strikerId : form.strikerId),
-      fielderId: next === 'STUMPED' ? bowlingSide.find((p) => p.keeper)?.playerId ?? null : null,
-    })
-  }
+  // A quick match has stand-in players: nobody is named, so who was out and who fielded are not asked.
+  const quick = match.quick
+  const chooseHow = (next: DismissalType | null) =>
+    set(chooseDismissal(form, next, before.freeHitNext, bowlingSide.find((p) => p.keeper)?.playerId ?? null))
 
-  const possible = ALL_DISMISSALS.filter((d) =>
-    DELIVERIES.some(([type]) => dismissalAllowed(d, type, before.freeHitNext) && (mode === 'edit' || type !== 'PENALTY')),
-  )
+  const possible = wicketChoices({ freeHit: before.freeHitNext, quick, mode })
   const deliveries = DELIVERIES.filter(([type]) => (!how || dismissalAllowed(how, type, before.freeHitNext)) && (mode === 'edit' || type !== 'PENALTY'))
   const runsMatter = mode === 'edit' ? !event : how !== null && ['RUN_OUT', 'OBSTRUCTING_THE_FIELD', 'HIT_THE_BALL_TWICE'].includes(how)
   const runChoices = form.extraType === 'PENALTY' ? [5] : [0, 1, 2, 3, 4, 5, 6]
@@ -96,13 +86,13 @@ function Form({ mode, view, innings, ball, onClose, onSave }: Props) {
         {possible.map((d) => <Option key={d} on={how === d} onClick={() => chooseHow(d)}>{DISMISSALS[d]}</Option>)}
       </Choice>
 
-      {how && EITHER_BATTER.includes(how) && batters.length > 1 && (
+      {!quick && how && EITHER_BATTER.includes(how) && batters.length > 1 && (
         <Choice label="Who?">
           {batters.map((id) => <Option key={id} on={form.outId === id} onClick={() => set({ outId: id })}>{name(id)}</Option>)}
         </Choice>
       )}
 
-      {how && needsFielder(how) && (
+      {!quick && how && needsFielder(how) && (
         <Choice label={how === 'CAUGHT' ? 'Caught by' : how === 'STUMPED' ? 'Stumped by' : 'Thrown by'} help="Optional">
           {bowlingSide.filter((p) => how !== 'CAUGHT' || p.playerId !== form.bowlerId).map((p) => (
             <Option key={p.playerId} on={form.fielderId === p.playerId} onClick={() => set({ fielderId: form.fielderId === p.playerId ? null : p.playerId })}>
@@ -145,7 +135,14 @@ function Form({ mode, view, innings, ball, onClose, onSave }: Props) {
         </ToggleButtonGroup>
       )}
 
-      {mode === 'edit' && (
+      {mode === 'edit' && quick && (
+        <TextField
+          label="Comment" value={form.commentary} onChange={(e) => set({ commentary: e.target.value })}
+          placeholder="Shown in the commentary" slotProps={{ htmlInput: { maxLength: 500 } }}
+        />
+      )}
+
+      {mode === 'edit' && !quick && (
         <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
           <TextField
             select label="On strike" value={form.strikerId}

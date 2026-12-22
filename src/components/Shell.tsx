@@ -2,7 +2,7 @@ import {
   Alert, BottomNavigation, BottomNavigationAction, Box, Button, Divider, IconButton, List, ListItemButton, ListItemIcon, ListItemText,
   Menu, MenuItem, Stack, Tooltip, Typography, useColorScheme, useMediaQuery, useTheme,
 } from '@mui/material'
-import { CircleUserRound, Grid2x2, House, LogIn, LogOut, Moon, Plus, Sun, Swords, Trophy, Upload, UserRound, Users } from 'lucide-react'
+import { CircleUserRound, Grid2x2, House, LogIn, LogOut, Moon, Plus, Sun, Swords, Trophy, Upload, UserRound, Users, Zap } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { signIn } from '../auth/auth'
@@ -36,7 +36,10 @@ export function Shell() {
           sx={{ position: 'sticky', top: 0, height: '100dvh', p: 2, borderRight: 1, borderColor: 'divider', bgcolor: 'background.paper' }}
         >
           <Logo />
-          <Button component={Link} to="/matches/new" variant="outlined" startIcon={<Plus size={20} />} sx={{ my: 2.5 }}>New match</Button>
+          <Stack sx={{ my: 2.5, gap: 1 }}>
+            <Button component={Link} to="/matches/new" variant="outlined" startIcon={<Plus size={20} />}>New match</Button>
+            <Button component={Link} to="/matches/quick" startIcon={<Zap size={20} />}>Quick match</Button>
+          </Stack>
           <List sx={{ flex: 1, display: 'grid', alignContent: 'start', gap: 0.5 }}>
             {PLACES.map(({ to, label, icon: Icon }) => (
               <ListItemButton key={to} component={Link} to={to} selected={here === to} aria-current={here === to ? 'page' : undefined}>

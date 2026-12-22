@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { nextOperation, play, testMatch } from '../../engine/testMatch'
 import type { BallInput } from '../../types/match'
-import { fromForm, toForm } from './ballForm'
+import { chooseDismissal, fromForm, toForm, wicketChoices } from './ballForm'
 
 const rules = { wideRuns: 1, noBallRuns: 1 }
 const view = play(testMatch(), [{}])
@@ -24,5 +24,28 @@ describe('ball form', () => {
     const op = nextOperation(view, change)
     if (op.type !== 'ball') throw new Error('expected a ball')
     expect(fromForm(toForm(op.ball, rules), { eventId: op.ball.eventId, inningsId: op.ball.inningsId }, rules)).toEqual(op.ball)
+  })
+})
+
+describe('wicket choices', () => {
+  it('leaves out retirements in a quick match, where nobody can be named', () => {
+    const quick = wicketChoices({ freeHit: false, quick: true, mode: 'wicket' })
+    expect(quick).toContain('BOWLED')
+    expect(quick).toContain('RUN_OUT')
+    expect(quick).not.toContain('RETIRED_HURT')
+    expect(quick).not.toContain('RETIRED_OUT')
+    expect(quick).not.toContain('TIMED_OUT')
+    expect(wicketChoices({ freeHit: false, quick: false, mode: 'wicket' })).toContain('RETIRED_HURT')
+  })
+
+  it('offers only what counts on a free hit', () => {
+    expect(wicketChoices({ freeHit: true, quick: true, mode: 'wicket' })).toEqual(['RUN_OUT', 'OBSTRUCTING_THE_FIELD', 'HIT_THE_BALL_TWICE'])
+  })
+
+  it('records a run out against the striker, with no fielder', () => {
+    const op = nextOperation(view, { batterRuns: 1 })
+    if (op.type !== 'ball') throw new Error('expected a ball')
+    const form = chooseDismissal(toForm(op.ball, rules), 'RUN_OUT', false, null)
+    expect(form).toMatchObject({ dismissalType: 'RUN_OUT', outId: op.ball.strikerId, fielderId: null, runs: 1 })
   })
 })

@@ -1,6 +1,6 @@
 import { Alert, Box, Button, ButtonBase, Dialog, DialogActions, DialogContent, DialogTitle, Divider, IconButton, ListItemButton, ListItemText, Stack, Typography } from '@mui/material'
 import { ArrowLeft, CircleAlert, CloudCheck, CloudOff, CloudUpload, Lock, Share2, Smartphone, Trophy, type LucideIcon } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { signIn } from '../auth/auth'
 import { Announcer, LiveBoard } from '../components/LiveBoard'
@@ -14,6 +14,7 @@ import { Loaded, Page, Sheet, useFeedback, useTitle } from '../components/ui'
 import type { Scorer, ScorerState } from '../data/scorer'
 import { oversOf, oversText } from '../engine/analytics'
 import { battersReady, engineFor, lastBatterChoice, outcomeOf, toBall, type Operation } from '../engine/operations'
+import { quickOnField, quickOpening } from '../engine/quick'
 import type { BallInput, DeliveryView, InningsView, MatchView } from '../types/match'
 import { describeBall, namesIn, plural, shortTeam } from '../utils/text'
 
@@ -49,7 +50,7 @@ function Console({ view, scorer }: { view: MatchView; scorer: Scorer }) {
 
   /** The innings in which the scorer chose to let the last batter carry on without a retired partner. */
   const [alone, setAlone] = useState<string | null>(null)
-  const run = (op: Operation): boolean => {
+  const run = useCallback((op: Operation): boolean => {
     try {
       scorer.apply(op)
       setRechoose(null)
@@ -58,7 +59,7 @@ function Console({ view, scorer }: { view: MatchView; scorer: Scorer }) {
       notify((e as Error).message, 'error')
       return false
     }
-  }
+  }, [scorer, notify])
 
   /** A fair dot ball between the players now on the field. */
   const nextBall = (on: InningsView): BallInput => ({
@@ -70,7 +71,22 @@ function Console({ view, scorer }: { view: MatchView; scorer: Scorer }) {
     navigator.vibrate?.(12)
     run({ type: 'ball', ball: { ...nextBall(on), ...entry } })
   }
-  const undo = () => innings && run({ type: 'undo', eventId: innings.deliveries.at(-1)?.eventId ?? null })
+  // A quick match never asks who bats or bowls: the next stand-ins come on by themselves.
+  const quick = match.quick
+  const quickChoice = quick && active && scorer.state.sync !== 'locked' ? quickOnField(view, active) : null
+  const pending = quickChoice ? JSON.stringify(quickChoice) : ''
+  const tried = useRef('')
+  useEffect(() => {
+    // Each choice is tried once, so a refusal shows its message instead of repeating.
+    if (!pending || tried.current === pending) return
+    tried.current = pending
+    run(JSON.parse(pending) as Operation)
+  }, [pending, run])
+  const undo = () => {
+    // An undo can bring back the very choice made before, which must then be made again.
+    tried.current = ''
+    if (innings) run({ type: 'undo', eventId: innings.deliveries.at(-1)?.eventId ?? null })
+  }
   /** At the end of the first innings, whether the last batter plays on can still be changed. Both sides then follow it. */
   const choice = lastBatterChoice(view)
   const lastBatter = () => {
@@ -79,7 +95,7 @@ function Console({ view, scorer }: { view: MatchView; scorer: Scorer }) {
       notify(choice.playsOn ? 'The last batter plays on alone, for both sides' : 'No last batter alone, for both sides')
     }
   }
-  const playOnButton = choice?.playsOn && <Button variant="outlined" onClick={lastBatter}>Let {namesIn(view)(choice.batterId)} bat on alone</Button>
+  const playOnButton = choice?.playsOn && <Button variant="outlined" onClick={lastBatter}>Let {namesIn(view)(choice.batterId) || 'the last batter'} bat on alone</Button>
   const endHere = choice && !choice.playsOn
   const ask = async (title: string, text: string, action: string, op: Operation) => {
     setOpen(null)
@@ -116,6 +132,7 @@ function Console({ view, scorer }: { view: MatchView; scorer: Scorer }) {
         const on = { strikerId, nonStrikerId, bowlerId, ...part }
         if (on.strikerId && (on.nonStrikerId || engine.mayBatAlone(on.strikerId))) run({ type: 'onField', strikerId: on.strikerId, nonStrikerId: on.nonStrikerId, bowlerId: on.bowlerId })
       }
+      if (pending) return null
       const undoButton = <Box sx={{ px: 2, pb: 2 }}><Button color="inherit" onClick={rechoose ? () => setRechoose(null) : undo}>{rechoose ? 'Cancel' : 'Undo the last ball'}</Button></Box>
       // A retired batter may still come back to join the last one, so that is asked once.
       const mayBeAlone = !!strikerId && !nonStrikerId && engine.mayBatAlone(strikerId)
@@ -152,7 +169,16 @@ function Console({ view, scorer }: { view: MatchView; scorer: Scorer }) {
     if (due.kind === 'next') {
       return (
         <>
-          <InningsStart key={view.innings.length} view={view} battingTeamId={due.battingTeamId} superOver={due.superOver} onStart={run} />
+          {quick ? (
+            <Message
+              title={`${due.superOver ? 'Super over: ' : ''}${teams.find((t) => t.id === due.battingTeamId)!.name} to bat`}
+              text={due.superOver ? 'One over, two wickets.' : view.innings.length ? 'The other side bats next.' : 'Openers and bowlers are picked for you.'}
+            >
+              <Button variant="contained" size="large" onClick={() => run(quickOpening(view, due.battingTeamId))}>Start innings</Button>
+            </Message>
+          ) : (
+            <InningsStart key={view.innings.length} view={view} battingTeamId={due.battingTeamId} superOver={due.superOver} onStart={run} />
+          )}
           {innings && (
             <Stack direction="row" sx={{ px: 2, pb: 2, gap: 1, flexWrap: 'wrap' }}>
               {playOnButton}
@@ -221,19 +247,19 @@ function Console({ view, scorer }: { view: MatchView; scorer: Scorer }) {
           {endHere && <Item title="End here, without the last batter" text="The same then goes for the other side. Only until the next ball is bowled" onClick={lastBatter} />}
           {active && battersReady(view, active) && (
             <>
-              {active.nonStrikerId && <Item title="Swap ends" text="Change who is on strike" onClick={() => {
+              {!quick && active.nonStrikerId && <Item title="Swap ends" text="Change who is on strike" onClick={() => {
                 setOpen(null)
                 run({ type: 'onField', strikerId: active.nonStrikerId!, nonStrikerId: active.strikerId, bowlerId: active.bowlerId })
               }} />}
-              {!active.nonStrikerId && engineFor(view, active).available().length > 0 && (
+              {!quick && !active.nonStrikerId && engineFor(view, active).available().length > 0 && (
                 <Item title="Bring back a retired batter" onClick={() => { setOpen(null); setRechoose('nonStriker') }} />
               )}
-              <ChangeBatter view={view} innings={active} onChoose={(end) => { setOpen(null); setRechoose(end) }} />
-              <Item title="Change bowler" text="Also during an over, after an injury" onClick={() => { setOpen(null); setRechoose('bowler') }} />
+              {!quick && <ChangeBatter view={view} innings={active} onChoose={(end) => { setOpen(null); setRechoose(end) }} />}
+              {!quick && <Item title="Change bowler" text="Also during an over, after an injury" onClick={() => { setOpen(null); setRechoose('bowler') }} />}
               <Item title="5 penalty runs" text="To the batting side" onClick={() => { setOpen(null); bowl(active, { extraType: 'PENALTY', penaltyRuns: 5 }) }} />
             </>
           )}
-          {innings && <Item title="Correct an earlier ball" text="Change runs, extras, players or add a comment" onClick={() => setOpen('balls')} />}
+          {innings && <Item title="Correct an earlier ball" text={quick ? 'Change runs or extras, or add a comment' : 'Change runs, extras, players or add a comment'} onClick={() => setOpen('balls')} />}
           <Divider sx={{ my: 1 }} />
           {match.status === 'ONGOING' && <Item title="Pause match" text="Shows viewers that play has stopped. The next ball resumes it" onClick={() => { setOpen(null); run({ type: 'status', status: 'PAUSED' }) }} />}
           {match.status === 'PAUSED' && <Item title="Resume match" onClick={() => { setOpen(null); run({ type: 'status', status: 'ONGOING' }) }} />}

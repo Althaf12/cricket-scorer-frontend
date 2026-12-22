@@ -6,6 +6,7 @@ import { engineFor } from '../engine/operations'
 import type { InningsView, MatchView } from '../types/match'
 import { dateText, describeBall, howOut, matchLine, namesIn, plural, shortTeam, tossText } from '../utils/text'
 import { OversChart, TotalsChart } from './charts'
+import { QuickScorecard } from './QuickScorecard'
 import { BallChip, Crest, scoreText } from './match'
 import { Empty } from './ui'
 
@@ -71,6 +72,7 @@ const Head = ({ first, rest }: { first: string; rest: [string, string][] }) => (
 )
 
 export function Scorecard({ view, innings }: { view: MatchView; innings: InningsView }) {
+  if (view.match.quick) return <QuickScorecard view={view} innings={innings} />
   const engine = engineFor(view, innings)
   const name = namesIn(view)
   const perOver = view.match.ballsPerOver
@@ -252,7 +254,8 @@ function Info({ view }: { view: MatchView }) {
   const { match, teams } = view
   const best = playerOfTheMatch(view)
   const facts: [string, string | null | false][] = [
-    ['Player of the match', best && namesIn(view)(best)],
+    ['Player of the match', !match.quick && best && namesIn(view)(best)],
+    ['Scoring', match.quick && 'Quick match: team scores only'],
     ['Match', matchLine(match)],
     ['Date', dateText(match.matchDate)],
     ['Venue', match.venue],
