@@ -1,4 +1,4 @@
-import { Box, Button, IconButton, ListItemIcon, Menu, MenuItem, Stack } from '@mui/material'
+import { Box, Button, IconButton, ListItemIcon, Menu, MenuItem, Stack, Chip } from '@mui/material'
 import { EllipsisVertical, FileSpreadsheet, Image, Pencil, Play, Printer, Share2, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -60,6 +60,7 @@ function Details({ view }: { view: MatchView }) {
           </Button>
         )}
         {planned && <Button component={Link} to={`/matches/${match.id}/edit`} variant="outlined" size="large" startIcon={<Pencil size={18} />}>Change setup</Button>}
+        {match.quick && <Chip label="Quick match" variant="outlined" sx={{ alignSelf: 'center' }} />}
       </Stack>
       <MatchCentre view={view} />
       <Menu anchorEl={anchor} open={!!anchor} onClose={() => setAnchor(null)}>
