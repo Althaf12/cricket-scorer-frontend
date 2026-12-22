@@ -1,6 +1,6 @@
 import { Alert, Box, Button, Stack, Typography } from '@mui/material'
 import { useQuery } from '@tanstack/react-query'
-import { Play, Plus } from 'lucide-react'
+import { Play, Plus, Zap } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useSession } from '../auth/SessionContext'
 import { LiveBoard } from '../components/LiveBoard'
@@ -66,6 +66,7 @@ function LiveHero({ summary }: { summary: MatchView }) {
         <Button component={Link} to={`/matches/${summary.match.id}/score`} variant="contained" size="large" startIcon={<Play size={19} />} sx={{ flex: { xs: 1, sm: 'none' } }}>Continue scoring</Button>
         <Button component={Link} to={`/matches/${summary.match.id}`} variant="outlined" size="large">Scorecard</Button>
         <Button component={Link} to="/matches/new" size="large" startIcon={<Plus size={19} />}>New match</Button>
+        <Button component={Link} to="/matches/quick" size="large" startIcon={<Zap size={19} />}>Quick match</Button>
       </Stack>
     </Box>
   )
@@ -82,6 +83,9 @@ function Welcome() {
           </Typography>
           <Button component={Link} to="/matches/new" variant="contained" size="large" startIcon={<Plus size={20} />} sx={{ bgcolor: 'board.green', color: '#04210f', '&:hover': { bgcolor: '#65e79f' } }}>
             Start a match
+          </Button>
+          <Button component={Link} to="/matches/quick" size="large" startIcon={<Zap size={20} />} sx={{ ml: 1.5, color: 'board.green' }}>
+            Quick match
           </Button>
           <Pitch />
         </Box>

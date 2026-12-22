@@ -6,6 +6,7 @@ import { ArrowDown, ArrowUp, ChevronDown, Plus, UserPlus, X } from 'lucide-react
 import { useState, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Crest } from '../components/match'
+import QuickMatch from './QuickMatch'
 import { PlayerPicker } from '../components/PlayerPicker'
 import { TeamForm } from '../components/rosterForms'
 import { Loaded, Page, problemText, useFeedback } from '../components/ui'
@@ -40,6 +41,7 @@ export function NewMatch() {
 export function EditMatch() {
   const { id = '' } = useParams()
   const match = useMatch(id)
+  if (match.data?.match.quick) return <QuickMatch editing={match.data} />
   return match.data ? (
     <Setup initial={requestOf(match.data)} matchId={id} title="Match setup" back={`/matches/${id}`} />
   ) : (

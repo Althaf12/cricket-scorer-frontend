@@ -16,6 +16,7 @@ const Matches = lazy(() => import('./pages/Matches'))
 const Match = lazy(() => import('./pages/Match'))
 const NewMatch = lazy(() => import('./pages/MatchSetup').then((m) => ({ default: m.NewMatch })))
 const EditMatch = lazy(() => import('./pages/MatchSetup').then((m) => ({ default: m.EditMatch })))
+const QuickMatch = lazy(() => import('./pages/QuickMatch'))
 const Score = lazy(() => import('./pages/Score'))
 const Live = lazy(() => import('./pages/Live'))
 const Teams = lazy(() => import('./pages/Teams'))
@@ -73,6 +74,7 @@ const router = createBrowserRouter([
               { path: '/', element: <Home /> },
               { path: '/matches', element: <Matches /> },
               { path: '/matches/new', element: <NewMatch /> },
+              { path: '/matches/quick', element: <QuickMatch /> },
               { path: '/matches/:id', element: <Match /> },
               { path: '/matches/:id/edit', element: <EditMatch /> },
               { path: '/teams', element: <Teams /> },
