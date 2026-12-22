@@ -25,6 +25,9 @@ interface ImportRequest {
     data: MatchRequest
     innings: { strikerId: string; nonStrikerId: string; bowlerId: string; lastManStands: boolean; endedEarly: boolean; balls: (BallInput & { expectedVersion: number })[] }[]
     finalStatus: string | null
+    /** A quick match's stand-in ids for each side, in batting order. */
+    teamAStandIns?: string[]
+    teamBStandIns?: string[]
   }[]
 }
 
@@ -82,7 +85,8 @@ function restoreDeleted(view: MatchView, request: ImportRequest, players: Set<st
 export function matchItem(view: MatchView, cupIds: Set<string>): ImportRequest['matches'][number] {
   const { match, teams } = view
   const { id, status, resultType, winnerTeamId: _w, matchResult: _m, version: _v, createdAt: _c, updatedAt: _u, ...conditions } = match
-  const squad = (n: number): SquadEntry[] =>
+  const standIns = (n: number) => teams[n].players.map((p) => p.playerId)
+  const squad = (n: number): SquadEntry[] => match.quick ? [] :
     teams[n].players.map(({ playerId, captain, keeper, substitute }) => ({ playerId, captain, keeper, substitute }))
   return {
     id,
@@ -101,6 +105,7 @@ export function matchItem(view: MatchView, cupIds: Set<string>): ImportRequest['
       }
     }),
     // A plain tie follows from the balls; one settled instead of a super over does not.
+    ...(match.quick && { teamAStandIns: standIns(0), teamBStandIns: standIns(1) }),
     finalStatus: status === 'ABANDONED' || status === 'NO_RESULT' ? status : resultType === 'TIE' && match.superOverEnabled ? 'TIE' : null,
   }
 }

@@ -46,8 +46,15 @@ const players = crud<Player, PlayerInput>('players', (p) => p.fullName, {})
 const teams = crud<Team, TeamInput>('teams', (t) => t.name, { players: [] })
 const tournaments = crud<Tournament, TournamentInput>('tournaments', (t) => t.name, { teamIds: [] })
 
-async function side(teamId: string, squad: SquadEntry[], size: number): Promise<TeamView> {
+/** A quick match's players: Player 1 to Player N, made up for this match. */
+const standIns = (size: number): TeamView['players'] =>
+  Array.from({ length: size }, (_, n) => ({
+    playerId: crypto.randomUUID(), name: `Player ${n + 1}`, battingOrder: n + 1, captain: false, keeper: false, substitute: false,
+  }))
+
+async function side(teamId: string, squad: SquadEntry[], size: number, quick: boolean): Promise<TeamView> {
   const { id, name, shortName, logoUrl } = await teams.get(teamId)
+  if (quick) return { id, name, shortName, logoUrl, players: standIns(size) }
   if (squad.length && squad.filter((p) => !p.substitute).length !== size) {
     throw new Error(`Each side needs exactly ${size} players`)
   }
@@ -67,12 +74,16 @@ async function saveMatch(r: MatchRequest, kept: Pick<MatchView['match'], 'id' | 
   if (teamAId === teamBId) throw new Error('Choose two different teams')
   const picked = [...teamASquad, ...teamBSquad].map((p) => p.playerId)
   if (new Set(picked).size !== picked.length) throw new Error('A player can only be picked once, for one side')
+  if (r.quick) {
+    if (r.tournamentId) throw new Error('A quick match cannot be part of a tournament')
+    if (picked.length) throw new Error('A quick match has no squads: its players are made up for it')
+  }
   const view: MatchView = {
     match: {
-      ...conditions, ...kept,
+      ...conditions, ...kept, ...(r.quick && { maxOversPerBowler: null }),
       status: 'PLANNED', resultType: null, winnerTeamId: null, matchResult: null, updatedAt: localTimestamp(),
     },
-    teams: [await side(teamAId, teamASquad, r.playersPerTeam), await side(teamBId, teamBSquad, r.playersPerTeam)],
+    teams: [await side(teamAId, teamASquad, r.playersPerTeam, r.quick), await side(teamBId, teamBSquad, r.playersPerTeam, r.quick)],
     innings: [],
   }
   await (await db()).put('matches', view)
@@ -122,6 +133,7 @@ export const localRepository: Repository = {
     update: async (id, r) => {
       const { match } = await getMatch(id)
       if (match.status !== 'PLANNED') throw new Error('A match cannot be changed once play has started')
+      if (match.quick !== r.quick) throw new Error('A quick match cannot become a full match, or the other way round')
       return saveMatch(r, { id, createdAt: match.createdAt, version: match.version + 1 })
     },
     remove: async (id) => (await db()).delete('matches', id),

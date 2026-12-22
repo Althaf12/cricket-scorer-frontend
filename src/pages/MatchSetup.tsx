@@ -20,7 +20,7 @@ const MAX_SQUAD = 20
 
 const blank = (tournamentId: string | null): MatchRequest => ({
   title: null, teamAId: '', teamBId: '', tournamentId, stage: tournamentId ? 'LEAGUE' : null, matchNumber: null, matchFormat: 'T20',
-  oversPerInnings: 20, playersPerTeam: 11, maxOversPerBowler: 4, ballsPerOver: 6, freeHitEnabled: true, superOverEnabled: true, lastManStands: false,
+  oversPerInnings: 20, playersPerTeam: 11, maxOversPerBowler: 4, ballsPerOver: 6, freeHitEnabled: true, superOverEnabled: true, lastManStands: false, quick: false,
   wideRuns: 1, noBallRuns: 1, ballType: null, venue: null, matchDate: todayIso(), tossWinnerId: null, tossDecision: null,
   teamASquad: [], teamBSquad: [],
 })

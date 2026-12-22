@@ -25,6 +25,8 @@ interface Conditions {
   superOverEnabled: boolean
   /** The last batter carries on alone instead of the innings ending. */
   lastManStands: boolean
+  /** Scored with team names only: the players are stand-ins (Player 1, Player 2, ...). Fixed at creation. */
+  quick: boolean
   wideRuns: number
   noBallRuns: number
   ballType: BallType | null

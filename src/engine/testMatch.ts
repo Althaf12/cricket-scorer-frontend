@@ -22,7 +22,7 @@ export function testMatch(over: Partial<MatchInfo> = {}): MatchView {
   return {
     match: {
       id: 'm1', title: null, tournamentId: null, stage: null, matchNumber: null, matchFormat: 'CUSTOM', oversPerInnings: 2,
-      playersPerTeam: players, maxOversPerBowler: null, ballsPerOver: 6, freeHitEnabled: true, superOverEnabled: false, lastManStands: false,
+      playersPerTeam: players, maxOversPerBowler: null, ballsPerOver: 6, freeHitEnabled: true, superOverEnabled: false, lastManStands: false, quick: false,
       wideRuns: 1, noBallRuns: 1, ballType: null, venue: null, matchDate: null, tossWinnerId: 'a', tossDecision: 'BAT',
       status: 'PLANNED', resultType: null, winnerTeamId: null, matchResult: null, version: 0,
       createdAt: '2026-01-01T00:00:00', updatedAt: null,
