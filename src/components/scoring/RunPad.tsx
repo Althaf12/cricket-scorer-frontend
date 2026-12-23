@@ -13,6 +13,9 @@ interface Choice {
   entry: Entry
 }
 
+/** Even rows: words two to a row, four numbers in one. */
+const columns = (choices: Choice[]) => (choices.length === 1 ? 1 : choices.some((c) => c.label.length > 5) ? 2 : choices.length === 4 ? 4 : 3)
+
 /** The scorer's keys. One tap for runs; one more for anything unusual. */
 export function RunPad({ wideRuns, noBallRuns, canUndo, onBall, onWicket, onUndo, onMore }: {
   wideRuns: number
@@ -71,8 +74,8 @@ export function RunPad({ wideRuns, noBallRuns, canUndo, onBall, onWicket, onUndo
           {open?.groups.map((g, i) => (
             <Box key={i} role="group" aria-label={g.label ?? open.title}>
               {g.label && <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>{g.label}</Typography>}
-              <Box sx={{ display: 'grid', gap: 1, gridTemplateColumns: g.choices.length === 1 ? '1fr' : 'repeat(auto-fit, minmax(92px, 1fr))' }}>
-                {g.choices.map((c) => <Button key={c.label} variant="outlined" color="inherit" size="large" onClick={() => pick(c.entry)}>{c.label}</Button>)}
+              <Box sx={{ display: 'grid', gap: 1, gridTemplateColumns: `repeat(${columns(g.choices)}, minmax(0, 1fr))` }}>
+                {g.choices.map((c) => <Button key={c.label} variant="outlined" color="inherit" size="large" onClick={() => pick(c.entry)} sx={{ px: 1, minWidth: 0, ...(c.label.startsWith('Just') && { gridColumn: '1 / -1' }) }}>{c.label}</Button>)}
               </Box>
             </Box>
           ))}

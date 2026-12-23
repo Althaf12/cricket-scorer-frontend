@@ -17,11 +17,14 @@ export function Page({ title, back, actions, children, wide }: {
   useTitle(title)
   return (
     <Box sx={{ maxWidth: wide ? 1180 : 980, mx: 'auto', px: { xs: 2, sm: 3 }, py: { xs: 2.5, md: 4 } }}>
-      <Stack direction="row" sx={{ alignItems: 'center', gap: 1, mb: 2.5, minHeight: 44 }}>
-        {back && (
-          <IconButton component={Link} to={back} aria-label="Back" edge="start"><ArrowLeft /></IconButton>
-        )}
-        <Typography variant="h1" sx={{ flex: 1, fontSize: { xs: '1.625rem', sm: '2.125rem' }, overflowWrap: 'anywhere' }}>{title}</Typography>
+      {/* Wide actions move below the title on a phone instead of squeezing it */}
+      <Stack direction="row" sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 2.5, minHeight: 44 }}>
+        <Stack direction="row" sx={{ alignItems: 'center', gap: 1, flex: '1 1 150px', minWidth: 0 }}>
+          {back && (
+            <IconButton component={Link} to={back} aria-label="Back" edge="start"><ArrowLeft /></IconButton>
+          )}
+          <Typography variant="h1" sx={{ flex: 1, minWidth: 0, fontSize: { xs: '1.625rem', sm: '2.125rem' }, overflowWrap: 'anywhere' }}>{title}</Typography>
+        </Stack>
         {actions}
       </Stack>
       {children}

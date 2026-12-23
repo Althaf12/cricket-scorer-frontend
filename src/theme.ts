@@ -165,6 +165,7 @@ export const theme = createTheme({
     MuiToggleButton: { styleOverrides: { root: { textTransform: 'none', fontWeight: 500, minHeight: 44, borderColor: 'var(--edge)' } } },
     MuiTextField: { defaultProps: { fullWidth: true, size: 'medium' } },
     MuiTab: { styleOverrides: { root: { textTransform: 'none', fontWeight: 500, minWidth: 72 } } },
+    MuiMenuItem: { styleOverrides: { root: { whiteSpace: 'normal', overflowWrap: 'anywhere' } } },
     MuiChip: { styleOverrides: { root: { fontWeight: 500 } } },
     MuiTableCell: { styleOverrides: { root: ({ theme: t }) => ({ borderColor: t.vars!.palette.divider, '&:last-child:not(:first-of-type)': { paddingRight: 16 } }) } },
     MuiListItemButton: { styleOverrides: { root: { borderRadius: 999 } } },
