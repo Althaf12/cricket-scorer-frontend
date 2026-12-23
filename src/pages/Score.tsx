@@ -15,6 +15,7 @@ import type { Scorer, ScorerState } from '../data/scorer'
 import { oversOf, oversText } from '../engine/analytics'
 import { battersReady, engineFor, lastBatterChoice, outcomeOf, toBall, type Operation } from '../engine/operations'
 import { quickOnField, quickOpening } from '../engine/quick'
+import { pane } from '../theme'
 import type { BallInput, DeliveryView, InningsView, MatchView } from '../types/match'
 import { describeBall, namesIn, plural, shortTeam } from '../utils/text'
 
@@ -198,7 +199,7 @@ function Console({ view, scorer }: { view: MatchView; scorer: Scorer }) {
   const locked = scorer.state.sync === 'locked'
   return (
     <Box sx={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
-      <Stack direction="row" component="header" sx={{ alignItems: 'center', gap: 1, px: 1, height: 56, borderBottom: 1, borderColor: 'divider' }}>
+      <Stack direction="row" component="header" sx={{ alignItems: 'center', gap: 1, px: 1, height: 56, m: { xs: 1.25, md: 1.5 }, mb: { xs: 0 }, borderRadius: '999px', ...pane }}>
         <IconButton component={Link} to={`/matches/${match.id}`} aria-label="Back to match"><ArrowLeft /></IconButton>
         <Typography component="h1" sx={{ flex: 1, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} aria-label={title}>{shortTeam(teams[0])} v {shortTeam(teams[1])}</Typography>
         <SyncBadge state={scorer.state} />
@@ -220,7 +221,7 @@ function Console({ view, scorer }: { view: MatchView; scorer: Scorer }) {
           <LiveBoard view={view} onBall={(edit, on) => setOpen({ edit, innings: on })} />
           <LastBall view={view} />
         </Box>
-        <Box sx={{ bgcolor: { md: 'background.paper' }, borderRadius: { md: '20px' }, border: { md: 1 }, borderColor: { md: 'divider' }, pb: 'env(safe-area-inset-bottom)' }}>
+        <Box sx={(t) => ({ pb: 'env(safe-area-inset-bottom)', [t.breakpoints.up('md')]: { ...pane, borderRadius: '26px' } })}>
           {locked ? (
             <Message icon={Lock} title="Scoring on another device" text="Only one device can score at a time. Take over to carry on here; the other one will stop.">
               <Button variant="contained" size="large" onClick={() => scorer.takeOver().catch((e) => notify((e as Error).message, 'error'))}>Score on this device</Button>

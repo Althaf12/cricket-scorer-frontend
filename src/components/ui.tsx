@@ -21,7 +21,7 @@ export function Page({ title, back, actions, children, wide }: {
         {back && (
           <IconButton component={Link} to={back} aria-label="Back" edge="start"><ArrowLeft /></IconButton>
         )}
-        <Typography variant="h1" sx={{ flex: 1, fontSize: { xs: '2rem', sm: '2.5rem' }, overflowWrap: 'anywhere' }}>{title}</Typography>
+        <Typography variant="h1" sx={{ flex: 1, fontSize: { xs: '1.625rem', sm: '2.125rem' }, overflowWrap: 'anywhere' }}>{title}</Typography>
         {actions}
       </Stack>
       {children}
@@ -75,7 +75,7 @@ export function Loaded<T>({ query, children, rows = 3, height = 84 }: {
   }
   return (
     <Stack sx={{ gap: 1.5 }} aria-busy="true" aria-label="Loading">
-      {Array.from({ length: rows }, (_, i) => <Skeleton key={i} variant="rounded" height={height} sx={{ borderRadius: '16px' }} />)}
+      {Array.from({ length: rows }, (_, i) => <Skeleton key={i} variant="rounded" height={height} sx={{ borderRadius: '22px' }} />)}
     </Stack>
   )
 }
@@ -106,7 +106,7 @@ export function Sheet({ open, onClose, title, children, actions, width = 'sm' }:
       open={open} onClose={onClose} fullWidth maxWidth={width} scroll="paper" aria-labelledby="sheet-title"
       slotProps={phone ? {
         container: { sx: { alignItems: 'flex-end' } },
-        paper: { sx: { m: 0, width: '100%', maxWidth: 'none !important', maxHeight: '92dvh', borderRadius: '20px 20px 0 0', pb: 'env(safe-area-inset-bottom)' } },
+        paper: { sx: { m: 0, width: '100%', maxWidth: 'none !important', maxHeight: '92dvh', borderRadius: '26px 26px 0 0', pb: 'env(safe-area-inset-bottom)' } },
       } : undefined}
     >
       <DialogTitle id="sheet-title" component="div" sx={{ display: 'flex', alignItems: 'center', gap: 1, pb: 1 }}>

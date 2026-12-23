@@ -29,13 +29,14 @@ export function Crest({ team, size = 40 }: { team: { name: string; shortName: st
   )
 }
 
-/** The night scoreboard: navy, lit from its top corners. Used for every live or headline score. */
+/** The night scoreboard: dark glass, lit from its top corners. Used for every live or headline score. */
 export function Board({ children, flat }: { children: ReactNode; flat?: boolean }) {
   return (
     <Box
       sx={({ vars }) => ({
-        color: vars!.palette.board.text, bgcolor: vars!.palette.board.base, position: 'relative', overflow: 'hidden', isolation: 'isolate',
-        borderRadius: flat ? 0 : '20px', border: flat ? 0 : `1px solid ${vars!.palette.board.line}`,
+        color: vars!.palette.board.text, backgroundColor: 'color-mix(in srgb, ' + vars!.palette.board.base + ' var(--board-tint), transparent)', position: 'relative', overflow: 'hidden', isolation: 'isolate',
+        WebkitBackdropFilter: 'var(--blur)', backdropFilter: 'var(--blur)',
+        borderRadius: flat ? 0 : '26px', border: flat ? 0 : '1px solid rgba(226, 232, 255, 0.2)', boxShadow: flat ? 'none' : 'inset 0 1px 0 rgba(255, 255, 255, 0.24), var(--drop)',
         '&::before': {
           content: '""', position: 'absolute', inset: 0, zIndex: -1, pointerEvents: 'none',
           background: `conic-gradient(from 118deg at 0% 0%, transparent 0deg, rgba(205,226,255,.13) 12deg, transparent 34deg),

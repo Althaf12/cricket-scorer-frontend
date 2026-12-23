@@ -8,6 +8,7 @@ import { MatchCentre } from '../components/MatchCentre'
 import { Logo, ThemeToggle } from '../components/Shell'
 import { Empty, Loaded, useTitle } from '../components/ui'
 import { api, ApiError, liveStreamUrl } from '../data/api'
+import { pane } from '../theme'
 import type { MatchView } from '../types/match'
 import { matchLine, shortTeam } from '../utils/text'
 
@@ -50,7 +51,7 @@ export default function Live() {
   const gone = query.error instanceof ApiError && query.error.status === 404
   return (
     <Box sx={{ maxWidth: 1000, mx: 'auto', px: { xs: 1.5, sm: 3 }, pb: 5 }}>
-      <Stack component="header" direction="row" sx={{ height: 60, alignItems: 'center', justifyContent: 'space-between' }}><Logo /><ThemeToggle /></Stack>
+      <Stack component="header" direction="row" sx={{ ...pane, height: 56, my: 1.5, pl: 2, pr: 1, borderRadius: '999px', alignItems: 'center', justifyContent: 'space-between' }}><Logo /><ThemeToggle /></Stack>
       <main>
         {gone ? <Empty icon={Link2Off} title="This live link has ended" text="The scorer stopped sharing or replaced the link. Ask them for a new one." /> : (
           <Loaded query={query} height={200}>

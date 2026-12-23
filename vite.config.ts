@@ -11,8 +11,8 @@ export default defineConfig({
         name: 'Eternivity Cricket Scorer',
         short_name: 'Cricket Scorer',
         description: 'Score cricket ball by ball, with or without signal.',
-        theme_color: '#060e1c',
-        background_color: '#060e1c',
+        theme_color: '#070c19',
+        background_color: '#070c19',
         display: 'standalone',
         icons: [
           { src: '/app-icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

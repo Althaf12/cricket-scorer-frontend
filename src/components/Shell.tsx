@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { signIn } from '../auth/auth'
 import { useSession } from '../auth/SessionContext'
+import { pane } from '../theme'
 import { useFeedback } from './ui'
 
 const PLACES = [
@@ -23,7 +24,7 @@ export function Shell() {
   const desktop = useMediaQuery(useTheme().breakpoints.up('md'))
   const here = PLACES.findLast((p) => (p.to === '/' ? pathname === '/' : pathname.startsWith(p.to)))?.to ?? false
   return (
-    <Box sx={{ display: { md: 'grid' }, gridTemplateColumns: '232px minmax(0, 1fr)', minHeight: '100dvh' }}>
+    <Box sx={{ display: { md: 'grid' }, gridTemplateColumns: '244px minmax(0, 1fr)', minHeight: '100dvh' }}>
       <Box
         component="a" href="#main"
         sx={{ position: 'absolute', left: -999, '&:focus': { left: 8, top: 8, zIndex: 2000, bgcolor: 'background.paper', p: 1 } }}
@@ -33,7 +34,7 @@ export function Shell() {
       {desktop ? (
         <Stack
           component="nav" aria-label="Main" className="no-print"
-          sx={{ position: 'sticky', top: 0, height: '100dvh', p: 2, borderRight: 1, borderColor: 'divider', bgcolor: 'background.paper' }}
+          sx={{ ...pane, position: 'sticky', top: 12, height: 'calc(100dvh - 24px)', m: 1.5, mr: 0, p: 1.5, pt: 2, borderRadius: '26px' }}
         >
           <Logo />
           <Stack sx={{ my: 2.5, gap: 1 }}>
@@ -42,9 +43,9 @@ export function Shell() {
           </Stack>
           <List sx={{ flex: 1, display: 'grid', alignContent: 'start', gap: 0.5 }}>
             {PLACES.map(({ to, label, icon: Icon }) => (
-              <ListItemButton key={to} component={Link} to={to} selected={here === to} aria-current={here === to ? 'page' : undefined}>
+              <ListItemButton key={to} component={Link} to={to} selected={here === to} aria-current={here === to ? 'page' : undefined} sx={{ '&.Mui-selected': { bgcolor: 'action.selected', boxShadow: 'inset 0 1px 0 var(--glint)' } }}>
                 <ListItemIcon sx={{ minWidth: 38, color: here === to ? 'primary.main' : 'inherit' }}><Icon size={21} /></ListItemIcon>
-                <ListItemText primary={label} slotProps={{ primary: { sx: { fontWeight: here === to ? 800 : 600 } } }} />
+                <ListItemText primary={label} slotProps={{ primary: { sx: { fontWeight: here === to ? 600 : 500 } } }} />
               </ListItemButton>
             ))}
           </List>
@@ -54,15 +55,14 @@ export function Shell() {
         <Stack
           component="header" direction="row" className="no-print"
           sx={{
-            position: 'sticky', top: 0, zIndex: 10, alignItems: 'center', justifyContent: 'space-between', px: 2, height: 56,
-            bgcolor: 'background.default', borderBottom: 1, borderColor: 'divider',
+            ...pane, position: 'sticky', top: 10, zIndex: 10, alignItems: 'center', justifyContent: 'space-between', m: 1.25, mb: 0, pl: 1.75, pr: 1, height: 56, borderRadius: '999px',
           }}
         >
           <Logo />
           <Account />
         </Stack>
       )}
-      <Box component="main" id="main" sx={{ minWidth: 0, pb: { xs: 'calc(72px + env(safe-area-inset-bottom))', md: 0 } }}>
+      <Box component="main" id="main" sx={{ minWidth: 0, pb: { xs: 'calc(92px + env(safe-area-inset-bottom))', md: 0 } }}>
         {ended && (
           <Alert severity="warning" square action={<Button color="inherit" size="small" onClick={signIn}>Sign in</Button>}>
             Your sign-in has ended. Sign in again to see and save your matches.
@@ -73,7 +73,7 @@ export function Shell() {
       {!desktop && (
         <Box
           component="nav" aria-label="Main" className="no-print"
-          sx={{ position: 'fixed', insetInline: 0, bottom: 0, zIndex: 10, borderTop: 1, borderColor: 'divider', bgcolor: 'background.paper', pb: 'env(safe-area-inset-bottom)' }}
+          sx={{ ...pane, position: 'fixed', insetInline: 10, bottom: 'calc(10px + env(safe-area-inset-bottom))', zIndex: 10, px: 0.75, borderRadius: '999px' }}
         >
           <BottomNavigation showLabels value={here} sx={{ bgcolor: 'transparent', height: 64 }}>
             {PLACES.map(({ to, label, icon: Icon }) => (
@@ -93,7 +93,7 @@ export function Logo() {
   return (
     <Stack component={Link} to="/" direction="row" sx={{ alignItems: 'center', gap: 1.25, color: 'text.primary', textDecoration: 'none' }}>
       <Box component="img" src="/logo.webp" alt="" sx={{ width: 34, height: 34 }} />
-      <Typography variant="score" component="span" sx={{ fontSize: 23 }}>Cricket Scorer</Typography>
+      <Typography variant="h3" component="span" sx={{ fontSize: 17, fontWeight: 700, whiteSpace: 'nowrap' }}>Cricket Scorer</Typography>
     </Stack>
   )
 }

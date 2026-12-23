@@ -1,4 +1,4 @@
-import { Alert, Box, Button, Stack, Typography } from '@mui/material'
+import { Alert, Box, Button, Card, Stack, Typography } from '@mui/material'
 import { useQuery } from '@tanstack/react-query'
 import { Play, Plus, Zap } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -31,9 +31,11 @@ export default function Home() {
       )}
       <Loaded query={matches} height={220}>{(list) => <Content list={list} />}</Loaded>
       {!user && (
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 4, pt: 3, borderTop: 1, borderColor: 'divider' }}>
-          Scoring as a guest, so matches stay on this device. Sign in to keep them safe, use them on other devices and share live scores.
-        </Typography>
+        <Card sx={{ mt: 4, px: 2.5, py: 2, maxWidth: 560 }}>
+          <Typography variant="body2" color="text.secondary">
+            Scoring as a guest, so matches stay on this device. Sign in to keep them safe, use them on other devices and share live scores.
+          </Typography>
+        </Card>
       )}
     </Box>
   )
@@ -62,11 +64,11 @@ function LiveHero({ summary }: { summary: MatchView }) {
   return (
     <Box sx={{ mb: 4 }}>
       <Loaded query={match} rows={1} height={300}>{(view) => <LiveBoard view={view} />}</Loaded>
-      <Stack direction="row" sx={{ gap: 1.5, mt: 1.5, flexWrap: 'wrap' }}>
-        <Button component={Link} to={`/matches/${summary.match.id}/score`} variant="contained" size="large" startIcon={<Play size={19} />} sx={{ flex: { xs: 1, sm: 'none' } }}>Continue scoring</Button>
+      <Stack direction="row" sx={{ gap: 1.5, mt: 1.5, flexWrap: 'wrap', '& > *': { flex: { xs: '1 0 auto', md: 'none' } } }}>
+        <Button component={Link} to={`/matches/${summary.match.id}/score`} variant="contained" size="large" startIcon={<Play size={19} />}>Continue scoring</Button>
         <Button component={Link} to={`/matches/${summary.match.id}`} variant="outlined" size="large">Scorecard</Button>
-        <Button component={Link} to="/matches/new" size="large" startIcon={<Plus size={19} />}>New match</Button>
-        <Button component={Link} to="/matches/quick" size="large" startIcon={<Zap size={19} />}>Quick match</Button>
+        <Button component={Link} to="/matches/new" variant="outlined" size="large" startIcon={<Plus size={19} />}>New match</Button>
+        <Button component={Link} to="/matches/quick" variant="outlined" size="large" startIcon={<Zap size={19} />}>Quick match</Button>
       </Stack>
     </Box>
   )
@@ -76,32 +78,17 @@ function Welcome() {
   return (
     <Box sx={{ mb: 4 }}>
       <Board>
-        <Box sx={{ position: 'relative', px: { xs: 2.5, sm: 5 }, pt: { xs: 6, sm: 8 }, pb: { xs: 15, sm: 17 } }}>
-          <Typography variant="score" component="h2" sx={{ fontSize: { xs: 56, sm: 88 }, lineHeight: 0.9, maxWidth: 640, textWrap: 'balance' }}>Every ball counts. Keep count.</Typography>
-          <Typography sx={{ mt: 2, mb: 3, maxWidth: 440, color: 'board.dim', fontSize: '1.08rem' }}>
+        <Box sx={{ px: { xs: 2.5, sm: 5, md: 7 }, py: { xs: 5, sm: 7, md: 9 } }}>
+          <Typography variant="h1" component="h2" sx={{ fontSize: { xs: 40, sm: 56, lg: 64 }, lineHeight: 1, letterSpacing: '-0.035em', maxWidth: 560, textWrap: 'balance' }}>Every ball counts. Keep count.</Typography>
+          <Typography sx={{ mt: 2.5, mb: 3.5, maxWidth: 440, color: 'board.dim', fontSize: '1.08rem' }}>
             Score your match ball by ball, with or without signal. The scorecard, charts and player figures take care of themselves.
           </Typography>
-          <Button component={Link} to="/matches/new" variant="contained" size="large" startIcon={<Plus size={20} />} sx={{ bgcolor: 'board.green', color: '#04210f', '&:hover': { bgcolor: '#65e79f' } }}>
-            Start a match
-          </Button>
-          <Button component={Link} to="/matches/quick" size="large" startIcon={<Zap size={20} />} sx={{ ml: 1.5, color: 'board.green' }}>
-            Quick match
-          </Button>
-          <Pitch />
+          <Stack direction="row" sx={{ gap: 1.5, flexWrap: 'wrap' }}>
+            <Button component={Link} to="/matches/new" variant="contained" size="large" startIcon={<Plus size={20} />} sx={{ bgcolor: 'board.green', color: '#04210f', '&:hover': { bgcolor: '#65e79f' } }}>Start a match</Button>
+            <Button component={Link} to="/matches/quick" size="large" startIcon={<Zap size={20} />} sx={{ color: 'board.text', border: '1px solid', borderColor: 'rgba(200, 215, 245, 0.28)', '&:hover': { bgcolor: 'rgba(200, 215, 245, 0.1)' } }}>Quick match</Button>
+          </Stack>
         </Box>
       </Board>
     </Box>
   )
 }
-
-/** The square under lights: mown stripes, creases and stumps. */
-const Pitch = () => (
-  <Box component="svg" viewBox="0 0 800 110" preserveAspectRatio="xMidYMax slice" aria-hidden sx={{ position: 'absolute', insetInline: 0, bottom: 0, width: '100%', height: { xs: 100, sm: 120 } }}>
-    {Array.from({ length: 12 }, (_, i) => (
-      <path key={i} d={`M${330 + i * 12} 0 L${342 + i * 12} 0 L${i * 200 - 700} 110 L${i * 200 - 900} 110 Z`} fill={i % 2 ? '#14663a' : '#1a7a46'} opacity={0.85} />
-    ))}
-    <path d="M376 0 H424 L520 110 H280 Z" fill="#c9ae7c" />
-    <path d="M318 66 H482 M338 92 H462" stroke="#fff" strokeWidth={2.5} opacity={0.9} />
-    <g stroke="#ffe7b0" strokeWidth={4} strokeLinecap="round"><path d="M388 90 V44 M400 90 V44 M412 90 V44" /><path d="M386 42 H399 M401 42 H414" strokeWidth={3} /></g>
-  </Box>
-)

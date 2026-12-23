@@ -87,16 +87,16 @@ function Key({ children, onClick, look = 'plain', big, label }: { children: Reac
     <ButtonBase
       onClick={onClick} aria-label={label}
       sx={({ vars }) => {
-        const { board, divider, action, background, secondary } = vars!.palette
+        const { board, action, secondary } = vars!.palette
         const looks = {
-          plain: { bgcolor: background.paper, borderColor: divider },
-          extra: { bgcolor: background.paper, borderColor: divider, color: secondary.main },
+          plain: { bgcolor: 'var(--key)', borderColor: 'var(--edge)' },
+          extra: { bgcolor: 'var(--key)', borderColor: 'var(--edge)', color: secondary.main },
           four: { bgcolor: board.amber, borderColor: 'transparent', color: '#2a1c00' },
           six: { bgcolor: board.green, borderColor: 'transparent', color: '#04210f' },
           wicket: { bgcolor: board.red, borderColor: 'transparent', color: '#2d0603' },
         }
         return {
-          minHeight: { xs: 62, md: 72 }, borderRadius: '16px', border: '1px solid', fontWeight: 600, fontSize: big ? 34 : 16,
+          minHeight: { xs: 62, md: 72 }, borderRadius: '20px', border: '1px solid', boxShadow: 'inset 0 1px 0 var(--glint)', fontWeight: 600, fontSize: big ? 34 : 16,
           fontFamily: big ? '"Barlow Condensed", sans-serif' : 'inherit', transition: 'transform .08s, background-color .15s',
           '&:active': { transform: 'scale(.95)' },
           ...looks[look],
