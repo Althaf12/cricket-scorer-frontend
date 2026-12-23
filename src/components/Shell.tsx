@@ -92,7 +92,7 @@ export function Shell() {
 export function Logo() {
   return (
     <Stack component={Link} to="/" direction="row" sx={{ alignItems: 'center', gap: 1.25, color: 'text.primary', textDecoration: 'none' }}>
-      <Box component="img" src="/icon.svg" alt="" sx={{ width: 34, height: 34, borderRadius: 2 }} />
+      <Box component="img" src="/logo.webp" alt="" sx={{ width: 34, height: 34 }} />
       <Typography variant="score" component="span" sx={{ fontSize: 23 }}>Cricket Scorer</Typography>
     </Stack>
   )
