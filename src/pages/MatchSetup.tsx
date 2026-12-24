@@ -343,9 +343,9 @@ function SidePicker({ team, players, size, chosen, opponents, onChange }: {
         {chosen.map((e, n) => (
           <Stack key={e.playerId} direction="row" sx={{ alignItems: 'center', flexWrap: 'wrap', minHeight: 48, py: 0.5, borderTop: n ? 1 : 0, borderColor: 'divider' }}>
             <Typography variant="score" color="text.secondary" sx={{ width: 30, fontSize: 20 }}>{n + 1}</Typography>
-            {/* A long name takes its own line, with the buttons under it */}
-            <Typography sx={{ flex: '1 1 auto', minWidth: 0, maxWidth: 'calc(100% - 30px)', fontWeight: 500, overflowWrap: 'anywhere' }}>{name(e.playerId)}</Typography>
-            <Stack direction="row" sx={{ alignItems: 'center', ml: 'auto', gap: { xs: 0.5, sm: 0 } }}>
+            {/* On a phone every name takes its own line, with room for the buttons under it */}
+            <Typography sx={{ flex: { xs: '1 1 calc(100% - 30px)', sm: '1 1 auto' }, minWidth: 0, maxWidth: 'calc(100% - 30px)', fontWeight: 500, overflowWrap: 'anywhere' }}>{name(e.playerId)}</Typography>
+            <Stack direction="row" sx={{ alignItems: 'center', ml: 'auto', gap: { xs: 0.5, sm: 0 }, '& .MuiIconButton-root': { p: { xs: 1.125, sm: 0.625 } } }}>
               <RoleButton label="Captain" short="C" on={e.captain} onClick={() => mark('captain', e.playerId)} />
               <RoleButton label="Wicketkeeper" short="WK" on={e.keeper} onClick={() => mark('keeper', e.playerId)} />
               <IconButton size="small" disabled={n === 0} onClick={() => move(n, n - 1)} aria-label={`Move ${name(e.playerId)} up`}><ArrowUp size={18} /></IconButton>

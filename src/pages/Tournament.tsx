@@ -46,16 +46,16 @@ function Details({ cup }: { cup: Tournament }) {
   const winner = own.find((m) => m.match.stage === 'FINAL' && m.match.winnerTeamId)
   const champion = winner?.teams.find((t) => t.id === winner.match.winnerTeamId)
   const addMatch = <Button component={Link} to={`/matches/new?tournament=${cup.id}`} startIcon={<Plus size={19} />}>Add match</Button>
+  const about = [cup.startDate && `${dateText(cup.startDate)}${cup.endDate ? ` to ${dateText(cup.endDate)}` : ''}`, cup.venue, cup.description].filter(Boolean).join(' · ')
+    || (!cup.teamIds.length && !own.length && 'Add teams and matches to get going.')
   return (
     <Page title={cup.name} back="/tournaments" wide actions={<EditActions what="tournament" onEdit={() => setEditing(true)} onDelete={deleteCup} />}>
-      <Typography color="text.secondary" sx={{ mb: 3 }}>
-        {[cup.startDate && `${dateText(cup.startDate)}${cup.endDate ? ` to ${dateText(cup.endDate)}` : ''}`, cup.venue, cup.description].filter(Boolean).join(' · ') || 'Add teams and matches to get going.'}
-      </Typography>
+      {about && <Typography color="text.secondary" sx={{ mb: 3 }}>{about}</Typography>}
       {champion && (
         <Card sx={{ p: 2.5, mb: 4, display: 'flex', alignItems: 'center', gap: 2 }}>
           <Crest team={champion} size={56} />
-          <Box sx={{ flex: 1 }}><Typography color="text.secondary">Champions</Typography><Typography variant="h1" component="p">{champion.name}</Typography></Box>
-          <Box sx={{ color: 'secondary.main' }}><Trophy size={44} strokeWidth={1.5} /></Box>
+          <Box sx={{ flex: 1, minWidth: 0 }}><Typography color="text.secondary">Champions</Typography><Typography variant="h1" component="p" sx={{ fontSize: { xs: '1.5rem', sm: '2.125rem' }, overflowWrap: 'anywhere' }}>{champion.name}</Typography></Box>
+          <Box sx={{ color: 'secondary.main', flexShrink: 0 }}><Trophy size={44} strokeWidth={1.5} /></Box>
         </Card>
       )}
       {cup.format !== 'KNOCKOUT' && (
@@ -83,14 +83,16 @@ function Details({ cup }: { cup: Tournament }) {
 
 function Standings({ rows, teams }: { rows: Standing[]; teams: Team[] }) {
   const head: [string, string][] = [['P', 'Played'], ['W', 'Won'], ['L', 'Lost'], ['T', 'Tied'], ['NR', 'No result'], ['NRR', 'Net run rate'], ['Pts', 'Points']]
-  const cell = { px: { xs: 0.75, sm: 2 }, fontVariantNumeric: 'tabular-nums' }
+  // Every column fits a phone without swiping: figures sit close together and long names wrap
+  const cell = { px: { xs: 0.5, sm: 2 }, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', '&:last-child:not(:first-of-type)': { pr: { xs: 1.5, sm: 2 } } }
+  const first = { pl: { xs: 1.5, sm: 2 }, pr: { xs: 0.5, sm: 2 } }
   return (
     <Card>
       <TableContainer>
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>Team</TableCell>
+              <TableCell sx={first}>Team</TableCell>
               {head.map(([short, full]) => <TableCell key={short} align="right" sx={cell}><abbr title={full} style={{ textDecoration: 'none' }}>{short}</abbr></TableCell>)}
             </TableRow>
           </TableHead>
@@ -99,11 +101,12 @@ function Standings({ rows, teams }: { rows: Standing[]; teams: Team[] }) {
               const team = teams.find((t) => t.id === r.teamId)
               return (
                 <TableRow key={r.teamId} sx={{ '&:last-child td': { borderBottom: 0 } }}>
-                  <TableCell>
-                    <Stack direction="row" sx={{ alignItems: 'center', gap: 1.25 }}>
-                      <Typography variant="score" color="text.secondary" sx={{ width: 16, fontSize: 19 }}>{n + 1}</Typography>
-                      {team && <Crest team={team} size={26} />}
-                      <Typography sx={{ fontWeight: 500 }}>{r.teamName}</Typography>
+                  <TableCell sx={first}>
+                    <Stack direction="row" sx={{ alignItems: 'center', gap: { xs: 0.75, sm: 1.25 } }}>
+                      <Typography variant="score" color="text.secondary" sx={{ width: { xs: 12, sm: 16 }, flexShrink: 0, fontSize: 19 }}>{n + 1}</Typography>
+                      {/* The narrowest phones need the room for the name */}
+                      {team && <Box sx={{ flexShrink: 0, '@media (max-width: 385px)': { display: 'none' } }}><Crest team={team} size={26} /></Box>}
+                      <Typography sx={{ fontWeight: 500, fontSize: { xs: 15, sm: 16 }, lineHeight: 1.3, overflowWrap: 'anywhere' }}>{r.teamName}</Typography>
                     </Stack>
                   </TableCell>
                   {[r.played, r.won, r.lost, r.tied, r.noResult].map((v, i) => <TableCell key={i} align="right" sx={cell}>{v}</TableCell>)}

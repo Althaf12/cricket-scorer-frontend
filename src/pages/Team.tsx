@@ -128,14 +128,19 @@ function MemberRow({ member, player, first, team, onSave }: {
   return (
     <Stack direction="row" sx={{ alignItems: 'center', gap: 1.5, px: 2, py: 1.25, borderTop: first ? 0 : 1, borderColor: 'divider' }}>
       <Initials name={player.fullName} image={player.profileImageUrl} size={40} />
-      <Box component={Link} to={`/players/${player.id}`} sx={{ flex: 1, minWidth: 0, color: 'inherit', textDecoration: 'none' }}>
-        <Typography sx={{ fontWeight: 500, overflowWrap: 'anywhere' }}>{player.fullName}</Typography>
-        {player.primaryRole && <Typography variant="body2" color="text.secondary">{ROLES[player.primaryRole]}</Typography>}
-      </Box>
-      <Stack direction="row" sx={{ gap: 0.5, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-        {member.captain && <Chip size="small" label="Captain" color="secondary" variant="outlined" />}
-        {member.viceCaptain && <Chip size="small" label="Vice" variant="outlined" />}
-        {member.keeper && <Chip size="small" label="Keeper" variant="outlined" />}
+      {/* The roles move below the name when there is no room beside it */}
+      <Stack direction="row" sx={{ flex: 1, minWidth: 0, flexWrap: 'wrap', alignItems: 'center', columnGap: 1.5, rowGap: 0.5 }}>
+        <Box component={Link} to={`/players/${player.id}`} sx={{ flex: '1 1 150px', minWidth: 0, py: 0.5, color: 'inherit', textDecoration: 'none' }}>
+          <Typography sx={{ fontWeight: 500, overflowWrap: 'anywhere' }}>{player.fullName}</Typography>
+          {player.primaryRole && <Typography variant="body2" color="text.secondary">{ROLES[player.primaryRole]}</Typography>}
+        </Box>
+        {(member.captain || member.viceCaptain || member.keeper) && (
+          <Stack direction="row" sx={{ gap: 0.5, flexWrap: 'wrap' }}>
+            {member.captain && <Chip size="small" label="Captain" color="secondary" variant="outlined" />}
+            {member.viceCaptain && <Chip size="small" label="Vice" variant="outlined" />}
+            {member.keeper && <Chip size="small" label="Keeper" variant="outlined" />}
+          </Stack>
+        )}
       </Stack>
       <IconButton onClick={(e) => setAnchor(e.currentTarget)} aria-label={`Options for ${player.fullName}`}>
         <EllipsisVertical size={20} />

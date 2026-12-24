@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MotionConfig } from 'motion/react'
 import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
-import { createBrowserRouter, Link, Outlet, RouterProvider, useRouteError } from 'react-router-dom'
+import { createBrowserRouter, Link, Outlet, RouterProvider, ScrollRestoration, useRouteError } from 'react-router-dom'
 import { SessionProvider } from './auth/SessionContext'
 import { Shell } from './components/Shell'
 import { FeedbackProvider, FullPageLoader } from './components/ui'
@@ -61,6 +61,8 @@ function Broken() {
 
 const router = createBrowserRouter([
   {
+    // A new page opens at its top; going back returns to where the reader was
+    element: <><ScrollRestoration /><Outlet /></>,
     errorElement: <Broken />,
     children: [
       { path: '/live/:token', element: <Suspense fallback={<FullPageLoader />}><Live /></Suspense> },

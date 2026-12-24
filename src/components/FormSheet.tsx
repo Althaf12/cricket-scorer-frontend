@@ -56,7 +56,6 @@ function Form<T extends object>({ fields, initial, saveLabel = 'Save', onSave, o
 
   return (
     <Box component="form" onSubmit={submit} sx={{ display: 'grid', gap: 2, gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-      {problem && <Alert severity="error" sx={{ gridColumn: '1 / -1' }}>{problem}</Alert>}
       {fields.map((f) => (
         <TextField
           key={f.key}
@@ -86,6 +85,8 @@ function Form<T extends object>({ fields, initial, saveLabel = 'Save', onSave, o
           ]}
         </TextField>
       ))}
+      {/* Beside the button that was pressed: the top of a long form is out of sight on a phone */}
+      {problem && <Alert severity="error" sx={{ gridColumn: '1 / -1' }}>{problem}</Alert>}
       <Box sx={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'flex-end', gap: 1, pt: 0.5, pb: 1 }}>
         <Button onClick={onClose} color="inherit">Cancel</Button>
         <Button type="submit" variant="contained" loading={saving}>{saveLabel}</Button>

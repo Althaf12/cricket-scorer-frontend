@@ -31,7 +31,7 @@ export default function Matches() {
           const shown = list.filter(FILTERS[filter])
           return (
             <>
-              <Tabs value={filter} onChange={(_, f) => setFilter(f)} variant="scrollable" sx={{ mb: 2 }}>
+              <Tabs value={filter} onChange={(_, f) => setFilter(f)} variant="scrollable" sx={{ mb: 2, '& .MuiTab-root': { px: { xs: 1.4, sm: 2 }, minWidth: { xs: 0, sm: 72 } } }}>
                 {Object.keys(FILTERS).map((f) => <Tab key={f} value={f} label={f} />)}
               </Tabs>
               {shown.length ? <CardGrid>{shown.map((v) => <MatchCard key={v.match.id} view={v} />)}</CardGrid>
