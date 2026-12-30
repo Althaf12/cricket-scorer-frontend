@@ -232,9 +232,18 @@ export function InningsStart({ view, battingTeamId, superOver, onStart }: {
   const [strikerId, setStriker] = useState(batters[0]?.playerId ?? '')
   const [nonStrikerId, setNonStriker] = useState(batters[1]?.playerId ?? '')
   const [bowlerId, setBowler] = useState('')
-  const field = (label: string, value: string, set: (id: string) => void, from: typeof batters, taken?: string) => (
+  // Picking the batter at the other end makes the two change places.
+  const chooseStriker = (id: string) => {
+    if (id === nonStrikerId) setNonStriker(strikerId)
+    setStriker(id)
+  }
+  const chooseNonStriker = (id: string) => {
+    if (id === strikerId) setStriker(nonStrikerId)
+    setNonStriker(id)
+  }
+  const field = (label: string, value: string, set: (id: string) => void, from: typeof batters) => (
     <TextField select label={label} value={value} onChange={(e) => set(e.target.value)}>
-      {from.map((p) => <MenuItem key={p.playerId} value={p.playerId} disabled={p.playerId === taken}>{p.name}</MenuItem>)}
+      {from.map((p) => <MenuItem key={p.playerId} value={p.playerId}>{p.name}</MenuItem>)}
     </TextField>
   )
   const { maxWickets } = rulesFor(view, superOver)
@@ -244,8 +253,8 @@ export function InningsStart({ view, battingTeamId, superOver, onStart }: {
       text={superOver ? `One over, ${maxWickets} ${maxWickets === 1 ? 'wicket' : 'wickets'}.` : undefined}
     >
       <Stack sx={{ gap: 2, mt: 1 }}>
-        {field('Facing the first ball', strikerId, setStriker, batters, nonStrikerId)}
-        {field('At the other end', nonStrikerId, setNonStriker, batters, strikerId)}
+        {field('Facing the first ball', strikerId, chooseStriker, batters)}
+        {field('At the other end', nonStrikerId, chooseNonStriker, batters)}
         {field(`Bowling for ${bowling.name}`, bowlerId, setBowler, bowlers)}
         <Button
           variant="contained" size="large" disabled={!strikerId || !nonStrikerId || !bowlerId}
