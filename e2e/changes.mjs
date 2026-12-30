@@ -1,4 +1,4 @@
-import { bowl, check, finish, launch, open, ready, setUpMatch, shot, SIDES } from './helpers.mjs'
+import { bowl, check, finish, launch, open, pick, ready, setUpMatch, shot, SIDES } from './helpers.mjs'
 
 /**
  * Changing one or both batters, and the overs, during an innings. Signed in, against the test backend
@@ -26,6 +26,18 @@ const both = async (name) => {
 }
 try {
   await setUpMatch(page, SIDES, { overs: 5 })
+  const facing = page.getByRole('combobox', { name: 'Facing the first ball' })
+  const other = page.getByRole('combobox', { name: 'At the other end' })
+  const openers = async () => `${await facing.innerText()}, ${await other.innerText()}`
+  await facing.click()
+  await page.waitForTimeout(400)
+  await both('openers-1-list')
+  await page.getByRole('option', { name: 'Dev Pillai' }).click()
+  check((await openers()) === 'Dev Pillai, Arjun Menon', 'picking the other opener to face swaps the two')
+  await page.waitForTimeout(400)
+  await both('openers-2-swapped')
+  await pick(page, 'At the other end', 'Dev Pillai')
+  check((await openers()) === 'Arjun Menon, Dev Pillai', 'and the same from the other field')
   for (const b of [1, 4, 2]) await bowl(page, b)
   await ready(page)
 
