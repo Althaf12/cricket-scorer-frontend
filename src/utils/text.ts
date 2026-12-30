@@ -47,7 +47,9 @@ export const shortTeam = (t: { name: string; shortName: string | null }) =>
 /** "T20 · Semi-final · Sat, 4 Jul · Marine Ground" */
 export const matchLine = (m: MatchInfo) =>
   [
-    m.matchFormat === 'CUSTOM' ? plural(m.oversPerInnings, 'over') : FORMATS[m.matchFormat].label,
+    // The overs may have been changed during the match, so "T20" alone could be wrong.
+    m.matchFormat === 'CUSTOM' ? plural(m.oversPerInnings, 'over')
+      : [FORMATS[m.matchFormat].label, m.oversPerInnings !== FORMATS[m.matchFormat].overs && plural(m.oversPerInnings, 'over')].filter(Boolean).join(', '),
     m.stage && m.stage !== 'OTHER' && STAGES[m.stage],
     m.matchNumber && `Match ${m.matchNumber}`,
     dateText(m.matchDate),
@@ -77,7 +79,7 @@ export function tossText({ match, teams }: MatchView): string {
 
 /** The few characters shown for a ball: 4, W, 2wd, 1nb, 1lb. */
 export function ballLabel(d: DeliveryView): string {
-  if (d.dismissalType === 'RETIRED_HURT') return 'RH'
+  if (d.dismissalType === 'RETIRED_HURT') return 'Ret'
   const wicket = d.dismissalType ? 'W' : ''
   const run = (n: number, tail: string) => `${wicket}${n}${tail}`
   switch (d.extraType) {
@@ -105,6 +107,8 @@ export function howOut(
     case 'STUMPED': return fielder ? `st ${fielder} b ${bowler}` : `stumped, b ${bowler}`
     case 'HIT_WICKET': return `hit wicket b ${bowler}`
     case 'RUN_OUT': return fielder ? `run out (${fielder})` : 'run out'
+    // Hurt or making way for someone else: either way they may bat again.
+    case 'RETIRED_HURT': return 'retired not out'
     default: return DISMISSALS[card.dismissalType].toLowerCase()
   }
 }
@@ -112,7 +116,7 @@ export function howOut(
 /** One sentence of commentary for a ball. */
 export function describeBall(d: DeliveryView, name: (id: string | null) => string, noBallRuns = 1): string {
   const striker = name(d.strikerId)
-  if (d.dismissalType === 'RETIRED_HURT') return `${name(d.dismissedPlayerId)} retires hurt`
+  if (d.dismissalType === 'RETIRED_HURT') return `${name(d.dismissedPlayerId)} goes off, retired not out`
   if (d.dismissalType === 'RETIRED_OUT' || d.dismissalType === 'TIMED_OUT') {
     return `${name(d.dismissedPlayerId)} is out, ${DISMISSALS[d.dismissalType].toLowerCase()}`
   }

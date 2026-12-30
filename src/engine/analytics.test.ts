@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Tournament } from '../types/roster'
 import { careerStats, chase, extrasOf, oversOf, oversText, partnershipsOf, playerOfTheMatch, standingsOf } from './analytics'
+import { applyOperation, switchBatters } from './operations'
 import { bowled, dots, play, testMatch } from './testMatch'
 
 const four = { batterRuns: 4, boundary: true }
@@ -26,6 +27,15 @@ describe('analytics', () => {
     expect(partnershipsOf(v.innings[0])).toMatchObject([
       { wicket: 1, runs: 4, balls: 2, contributions: [4, 0], unbroken: false },
       { wicket: 2, runs: 2, balls: 5, unbroken: true },
+    ])
+  })
+
+  it('starts a new partnership when both batters are changed, and none in between', () => {
+    const before = play(testMatch(), [four])
+    const v = play(switchBatters(before, 'a3', 'a4').reduce(applyOperation, before), [{ batterRuns: 2 }])
+    expect(partnershipsOf(v.innings[0])).toMatchObject([
+      { wicket: 1, batters: ['a1', 'a2'], runs: 4, unbroken: false },
+      { wicket: 1, batters: ['a3', 'a4'], runs: 2, unbroken: true },
     ])
   })
 

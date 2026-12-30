@@ -224,6 +224,8 @@ export class SignedInScorer extends Scorer {
         return call('POST', '/undo', { eventId: op.eventId })
       case 'lastBatter':
         return call('PUT', '/last-batter', { playsOn: op.playsOn })
+      case 'overs':
+        return call('PUT', '/overs', { overs: op.overs, maxOversPerBowler: op.maxOversPerBowler })
       case 'endInnings':
         return call('POST', '/innings/end', {})
       case 'status':

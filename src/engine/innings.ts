@@ -115,6 +115,8 @@ export class InningsEngine {
   runs = 0
   wickets = 0
   legalBalls = 0
+  /** Including one with only a wide so far. The innings cannot be cut to fewer. */
+  oversBegun = 0
   /** Null when a new batter must come to this end, or nobody is left to. */
   strikerId: string | null = null
   nonStrikerId: string | null = null
@@ -147,8 +149,9 @@ export class InningsEngine {
   /** Validates before changing anything, so a rejected ball leaves the innings untouched. */
   apply(ball: Ball): Applied {
     const { rules } = this
-    check(!this.isComplete, 'This innings is already complete')
     const event = isEvent(ball.dismissalType)
+    // A batter may have gone off after the over that a shortened innings now ends with.
+    check(!this.isComplete || (event && !this.isWonOrAllOut), 'This innings is already complete')
     const delivered = !event && ball.extraType !== 'PENALTY'
     const legal = delivered && ball.extraType !== 'WIDE' && ball.extraType !== 'NO_BALL'
     const freeHit = delivered && this.freeHitNext
@@ -165,6 +168,7 @@ export class InningsEngine {
     const alone = ball.nonStrikerId === null
     if (ball.nonStrikerId !== null) this.enter(ball.nonStrikerId)
 
+    if (!event) this.oversBegun = over + 1
     this.runs += ball.batterRuns + ball.extraRuns + ball.penaltyRuns
     striker.runs += ball.batterRuns
     if (ball.boundary) {
@@ -369,13 +373,12 @@ export class InningsEngine {
   }
 
   get isComplete(): boolean {
-    const { rules, target } = this
-    return (
-      this.applied.length > 0 &&
-      ((target !== null && this.runs >= target) ||
-        this.wickets >= rules.maxWickets ||
-        this.legalBalls >= rules.overs * rules.ballsPerOver)
-    )
+    const { rules } = this
+    return this.applied.length > 0 && (this.isWonOrAllOut || this.legalBalls >= rules.overs * rules.ballsPerOver)
+  }
+
+  private get isWonOrAllOut(): boolean {
+    return (this.target !== null && this.runs >= this.target) || this.wickets >= this.rules.maxWickets
   }
 }
 
