@@ -6,14 +6,14 @@ import { signIn } from '../auth/auth'
 import { Announcer, LiveBoard } from '../components/LiveBoard'
 import { BallChip } from '../components/match'
 import { BallSheet } from '../components/scoring/BallSheet'
-import { BatterChooser, BowlerChooser, InningsStart } from '../components/scoring/choosers'
+import { BatterChooser, BowlerChooser, canSwitchBatters, ChangeOvers, InningsStart, SwitchBatters } from '../components/scoring/choosers'
 import { RunPad, type Entry } from '../components/scoring/RunPad'
 import { useScorer, useWakeLock } from '../components/scoring/useScorer'
 import { ShareSheet } from '../components/ShareSheet'
 import { Loaded, Page, Sheet, useFeedback, useTitle } from '../components/ui'
 import type { Scorer, ScorerState } from '../data/scorer'
 import { oversOf, oversText } from '../engine/analytics'
-import { battersReady, engineFor, lastBatterChoice, outcomeOf, toBall, type Operation } from '../engine/operations'
+import { applyOperation, battersReady, engineFor, lastBatterChoice, outcomeOf, switchBatters, toBall, undoSteps, type Operation } from '../engine/operations'
 import { quickOnField, quickOpening } from '../engine/quick'
 import { pane } from '../theme'
 import type { BallInput, DeliveryView, InningsView, MatchView } from '../types/match'
@@ -33,8 +33,8 @@ export default function Score() {
   return <Console view={view} scorer={scorer} />
 }
 
-type Open = null | 'wicket' | 'more' | 'share' | 'balls' | { edit: DeliveryView; innings: InningsView }
-type Rechoose = null | 'striker' | 'nonStriker' | 'bowler'
+type Open = null | 'wicket' | 'more' | 'batters' | 'overs' | 'share' | 'balls' | { edit: DeliveryView; innings: InningsView }
+type Rechoose = null | 'nonStriker' | 'bowler'
 
 function Console({ view, scorer }: { view: MatchView; scorer: Scorer }) {
   const { notify, confirm } = useFeedback()
@@ -86,7 +86,17 @@ function Console({ view, scorer }: { view: MatchView; scorer: Scorer }) {
   const undo = () => {
     // An undo can bring back the very choice made before, which must then be made again.
     tried.current = ''
-    if (innings) run({ type: 'undo', eventId: innings.deliveries.at(-1)?.eventId ?? null })
+    if (innings) undoSteps(innings).every(run)
+  }
+  const changeBatters = (strikerId: string, nonStrikerId: string | null) => {
+    try {
+      const steps = switchBatters(view, strikerId, nonStrikerId)
+      // All or nothing: none is taken unless every one is possible.
+      steps.reduce(applyOperation, view)
+      if (steps.every(run)) setOpen(null)
+    } catch (e) {
+      notify((e as Error).message, 'error')
+    }
   }
   /** At the end of the first innings, whether the last batter plays on can still be changed. Both sides then follow it. */
   const choice = lastBatterChoice(view)
@@ -138,8 +148,8 @@ function Console({ view, scorer }: { view: MatchView; scorer: Scorer }) {
       // A retired batter may still come back to join the last one, so that is asked once.
       const mayBeAlone = !!strikerId && !nonStrikerId && engine.mayBatAlone(strikerId)
       const partnerDue = !nonStrikerId && !(mayBeAlone && (alone === active.id || !engine.available().length))
-      if (!strikerId || partnerDue || rechoose === 'striker' || rechoose === 'nonStriker') {
-        const end = rechoose === 'striker' || rechoose === 'nonStriker' ? rechoose : !strikerId ? 'striker' : 'nonStriker'
+      if (!strikerId || partnerDue || rechoose === 'nonStriker') {
+        const end = !strikerId ? 'striker' : 'nonStriker'
         return (
           <>
             <BatterChooser
@@ -243,11 +253,25 @@ function Console({ view, scorer }: { view: MatchView; scorer: Scorer }) {
       )}
       <AllBalls view={view} open={open === 'balls'} onClose={() => setOpen(null)} onPick={(edit, on) => setOpen({ edit, innings: on })} />
       <ShareSheet matchId={match.id} title={title} open={open === 'share'} onClose={() => setOpen(null)} />
+      {open === 'batters' && active && <SwitchBatters view={view} innings={active} onClose={() => setOpen(null)} onSwitch={changeBatters} />}
+      {open === 'overs' && (
+        <ChangeOvers
+          view={view} onClose={() => setOpen(null)}
+          onChange={(op) => {
+            if (!run(op)) return
+            setOpen(null)
+            notify(`Now ${plural(op.overs, 'over')} each`)
+          }}
+        />
+      )}
       <Sheet open={open === 'more'} title="More" onClose={() => setOpen(null)} width="xs">
         <Box sx={{ mx: -1.5, pb: 1 }}>
           {endHere && <Item title="End here, without the last batter" text="The same then goes for the other side. Only until the next ball is bowled" onClick={lastBatter} />}
           {active && battersReady(view, active) && (
             <>
+              {!quick && canSwitchBatters(view, active, engineFor(view, active)) && (
+                <Item title="Change batters" text="One or both go off, and can bat again later" onClick={() => setOpen('batters')} />
+              )}
               {!quick && active.nonStrikerId && <Item title="Swap ends" text="Change who is on strike" onClick={() => {
                 setOpen(null)
                 run({ type: 'onField', strikerId: active.nonStrikerId!, nonStrikerId: active.strikerId, bowlerId: active.bowlerId })
@@ -255,11 +279,12 @@ function Console({ view, scorer }: { view: MatchView; scorer: Scorer }) {
               {!quick && !active.nonStrikerId && engineFor(view, active).available().length > 0 && (
                 <Item title="Bring back a retired batter" onClick={() => { setOpen(null); setRechoose('nonStriker') }} />
               )}
-              {!quick && <ChangeBatter view={view} innings={active} onChoose={(end) => { setOpen(null); setRechoose(end) }} />}
+
               {!quick && <Item title="Change bowler" text="Also during an over, after an injury" onClick={() => { setOpen(null); setRechoose('bowler') }} />}
               <Item title="5 penalty runs" text="To the batting side" onClick={() => { setOpen(null); bowl(active, { extraType: 'PENALTY', penaltyRuns: 5 }) }} />
             </>
           )}
+          {view.innings.length === 1 && <Item title="Change overs" text={`Now ${plural(match.oversPerInnings, 'over')} each. Play more or fewer`} onClick={() => setOpen('overs')} />}
           {innings && <Item title="Correct an earlier ball" text={quick ? 'Change runs or extras, or add a comment' : 'Change runs, extras, players or add a comment'} onClick={() => setOpen('balls')} />}
           <Divider sx={{ my: 1 }} />
           {match.status === 'ONGOING' && <Item title="Pause match" text="Shows viewers that play has stopped. The next ball resumes it" onClick={() => { setOpen(null); run({ type: 'status', status: 'PAUSED' }) }} />}
@@ -278,17 +303,6 @@ const Item = ({ title, text, onClick }: { title: string; text?: string; onClick:
   <ListItemButton onClick={onClick}><ListItemText primary={title} secondary={text} slotProps={{ primary: { sx: { fontWeight: 500 } } }} /></ListItemButton>
 )
 
-/** A batter picked by mistake can be swapped until the next ball is bowled. */
-function ChangeBatter({ view, innings, onChoose }: { view: MatchView; innings: InningsView; onChoose: (end: 'striker' | 'nonStriker') => void }) {
-  const engine = engineFor(view, innings)
-  const name = namesIn(view)
-  const settled = [engine.strikerId, engine.nonStrikerId]
-  return (['striker', 'nonStriker'] as const).map((end) => {
-    const id = innings[`${end}Id`]
-    if (!id || settled.includes(id)) return null
-    return <Item key={end} title={`Replace ${name(id)}`} text="Picked by mistake, not yet faced a ball" onClick={() => onChoose(end)} />
-  })
-}
 
 function Message({ title, text, icon: Icon, children }: { title: string; text: string; icon?: LucideIcon; children: ReactNode }) {
   return (

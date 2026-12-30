@@ -98,6 +98,11 @@ export function partnershipsOf(innings: InningsView): Partnership[] {
   let wickets = 0
   for (const d of innings.deliveries) {
     let p = all.at(-1)
+    // When both batters go off together, the second leaves beside a newcomer. They never batted as a pair.
+    if (d.dismissalType === 'RETIRED_HURT') {
+      if (p) p.unbroken = false
+      continue
+    }
     if (!p || !p.batters.includes(d.strikerId) || !p.batters.includes(d.nonStrikerId)) {
       p = { wicket: wickets + 1, batters: [d.strikerId, d.nonStrikerId], runs: 0, balls: 0, contributions: [0, 0], unbroken: true }
       all.push(p)

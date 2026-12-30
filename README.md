@@ -32,3 +32,4 @@ After a local sign-in the portal does not send you back (it only returns to `*.e
 ## Hosting
 
 Serve `dist/` with every unknown path answered by `index.html`. Do not cache `index.html` or `sw.js`.
+Pushes to `main` go live on Cloudflare Pages; the headers are in `public/_headers`. Pushes to `develop` go to the test server.

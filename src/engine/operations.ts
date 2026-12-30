@@ -18,6 +18,8 @@ export type Operation =
   | { type: 'endInnings' }
   /** Whether the last batter carries on alone, in every innings. Settled by the first. */
   | { type: 'lastBatter'; playsOn: boolean }
+  /** A new length for both innings, and the most one bowler may bowl. Only until the second innings starts. */
+  | { type: 'overs'; overs: number; maxOversPerBowler: number | null }
   | { type: 'status'; status: 'PAUSED' | 'ONGOING' | 'ABANDONED' | 'NO_RESULT' | 'TIE' }
 
 export const lastBatterPlaysOn = (match: MatchInfo, i?: InningsView): boolean => !!(i?.lastManStands ?? match.lastManStands)
@@ -155,9 +157,97 @@ export function applyOperation(current: MatchView, op: Operation): MatchView {
       recomputeKeepingPlayers(view, last)
       return commit(view)
     }
+    case 'overs': {
+      const { match } = view
+      if (match.oversPerInnings === op.overs && match.maxOversPerBowler === op.maxOversPerBowler) return current
+      requireNotCalledOff(view)
+      checkOvers(view, op.overs, op.maxOversPerBowler)
+      // An innings that had used up its overs may go on. One the scorer closed stays closed.
+      if (last?.status === 'COMPLETED' && reachedItsEnd(view, last)) last.status = 'ONGOING'
+      match.oversPerInnings = op.overs
+      match.maxOversPerBowler = op.maxOversPerBowler
+      if (!last) return touch(view)
+      // Whoever was chosen for the next ball is not needed when there is none, and a bowler may have no
+      // overs left under the new limit.
+      const engine = engineFor(view, last)
+      if (engine.isComplete) takeOnField(last, engine)
+      else if (last.bowlerId && engine.bowlerProblem(last.bowlerId)) last.bowlerId = null
+      return commit(view)
+    }
     case 'status':
       return changeStatus(view, op.status)
   }
+}
+
+export const MAX_OVERS = 50
+
+/** The shortest the innings can become, and the most overs any bowler has bowled so far. */
+export function oversSoFar(view: MatchView): { fewest: number; byOneBowler: number } {
+  const first = view.innings[0]
+  if (!first) return { fewest: 1, byOneBowler: 0 }
+  const engine = engineFor(view, first)
+  return {
+    fewest: Math.max(1, engine.oversBegun),
+    byOneBowler: Math.max(0, ...[...engine.bowling.values()].map((c) => c.oversTouched.size)),
+  }
+}
+
+/** The lowest limit per bowler that still covers this many overs and fits what was already bowled. */
+export const lowestBowlerLimit = (view: MatchView, overs: number): number =>
+  Math.max(oversSoFar(view).byOneBowler, Math.ceil(overs / view.match.playersPerTeam))
+
+/** The same share of the innings per bowler as before, or null when there is no limit. */
+export function suggestedBowlerLimit(view: MatchView, overs: number): number | null {
+  const { maxOversPerBowler, oversPerInnings } = view.match
+  return maxOversPerBowler && Math.max(lowestBowlerLimit(view, overs), Math.ceil((maxOversPerBowler * overs) / oversPerInnings))
+}
+
+function checkOvers(view: MatchView, overs: number, limit: number | null): void {
+  if (view.innings.length > 1) throw new RuleViolation('The overs can only be changed before the second innings starts')
+  const whole = (n: number) => Number.isInteger(n) && n >= 1 && n <= MAX_OVERS
+  if (!whole(overs)) throw new RuleViolation('Overs must be between 1 and 50')
+  if (overs < oversSoFar(view).fewest) throw new RuleViolation('More overs than that have already been bowled')
+  if (limit === null) return
+  if (!whole(limit)) throw new RuleViolation('Overs per bowler must be between 1 and 50')
+  if (limit * view.match.playersPerTeam < overs) throw new RuleViolation('The bowlers cannot cover all the overs with that limit')
+  if (limit < oversSoFar(view).byOneBowler) throw new RuleViolation('A bowler has already bowled more overs than that')
+}
+
+/**
+ * The steps that put this pair in, in place of whoever is batting now. Those who go off retire not out,
+ * so they may come back. Somebody who was only just picked and has not batted simply makes way.
+ */
+export function switchBatters(view: MatchView, strikerId: string, nonStrikerId: string | null): Operation[] {
+  const innings = openInnings(view)
+  if (innings.strikerId === strikerId && innings.nonStrikerId === nonStrikerId) return []
+  const { bowlerId } = innings
+  if (!bowlerId) throw new RuleViolation('Choose a bowler')
+  const engine = engineFor(view, innings)
+  const settled = (id: string | null) => (id !== null && (id === engine.strikerId || id === engine.nonStrikerId) ? id : null)
+  const now = { strikerId: settled(innings.strikerId), nonStrikerId: settled(innings.nonStrikerId) }
+  const steps: Operation[] = []
+  for (const end of ['strikerId', 'nonStrikerId'] as const) {
+    const leaving = now[end]
+    if (!leaving || leaving === strikerId || leaving === nonStrikerId) continue
+    steps.push({
+      type: 'ball',
+      ball: {
+        eventId: crypto.randomUUID(), inningsId: innings.id, bowlerId,
+        strikerId: now.strikerId ?? strikerId, nonStrikerId: now.nonStrikerId ?? nonStrikerId,
+        batterRuns: 0, boundary: false, extraType: 'NONE', extraRuns: 0, secondaryExtraType: null, penaltyRuns: 0,
+        dismissalType: 'RETIRED_HURT', dismissedPlayerId: leaving, fielderId: null, commentary: null,
+      },
+    })
+    now[end] = null
+  }
+  return [...steps, { type: 'onField', strikerId, nonStrikerId, bowlerId }]
+}
+
+/** Takes back the last ball, or both batters going off when they went together. */
+export function undoSteps(innings: InningsView): Operation[] {
+  const [before, last] = [innings.deliveries.at(-2), innings.deliveries.at(-1)]
+  const together = last?.dismissalType === 'RETIRED_HURT' && before?.dismissalType === 'RETIRED_HURT'
+  return (together ? [last, before] : [last]).map((d) => ({ type: 'undo', eventId: d?.eventId ?? null }))
 }
 
 /**
@@ -400,6 +490,11 @@ export function difference(from: MatchView, to: MatchView): Operation[] {
     run({ type: 'undo', eventId: view.innings.at(-1)!.deliveries.at(-1)!.eventId })
   }
 
+  const setOvers = (overs: number, maxOversPerBowler: number | null) => {
+    const { match } = view
+    if (match.oversPerInnings !== overs || match.maxOversPerBowler !== maxOversPerBowler) run({ type: 'overs', overs, maxOversPerBowler })
+  }
+
   to.innings.forEach((target, n) => {
     if (!view.innings[n]) {
       const opening = target.deliveries[0] ?? target
@@ -415,6 +510,12 @@ export function difference(from: MatchView, to: MatchView): Operation[] {
     const playsOn = lastBatterPlaysOn(to.match, target)
     const settle = () => lastBatterPlaysOn(view.match, view.innings[n]) !== playsOn && run({ type: 'lastBatter', playsOn })
     if (playsOn) settle()
+    // Likewise the longer of the two lengths first, and the right one after the balls.
+    if (n === 0) {
+      const [a, b] = [view.match, to.match]
+      const limits = [a.maxOversPerBowler, b.maxOversPerBowler]
+      setOvers(Math.max(a.oversPerInnings, b.oversPerInnings), limits.includes(null) ? null : Math.max(...limits.map(Number)))
+    }
     target.deliveries.forEach((d, k) => {
       const ball = toBall(d, target.id)
       const saved = view.innings[n].deliveries[k]
@@ -422,12 +523,14 @@ export function difference(from: MatchView, to: MatchView): Operation[] {
       else if (JSON.stringify(toBall(saved, target.id)) !== JSON.stringify(ball)) run({ type: 'editBall', ball })
     })
     if (!playsOn) settle()
+    if (n === 0) setOvers(to.match.oversPerInnings, to.match.maxOversPerBowler)
     if (target.status === 'COMPLETED' && view.innings[n].status !== 'COMPLETED') run({ type: 'endInnings' })
   })
 
   if (!to.innings.length && lastBatterPlaysOn(view.match) !== lastBatterPlaysOn(to.match)) {
     run({ type: 'lastBatter', playsOn: lastBatterPlaysOn(to.match) })
   }
+  if (!to.innings.length) setOvers(to.match.oversPerInnings, to.match.maxOversPerBowler)
 
   const now = view.innings.at(-1)
   const want = to.innings.at(-1)
@@ -455,6 +558,7 @@ function commonHistory(a: MatchView, b: MatchView): { innings: number; balls: nu
     balls = 0
     while (balls < mine.length && mine[balls].eventId === theirs[balls]?.eventId) balls++
     const sameRule = lastBatterPlaysOn(a.match, a.innings[innings]) === lastBatterPlaysOn(b.match, b.innings[innings])
+      && a.match.oversPerInnings === b.match.oversPerInnings && a.match.maxOversPerBowler === b.match.maxOversPerBowler
     innings++
     if (balls < mine.length || balls < theirs.length || !sameRule) break
   }
